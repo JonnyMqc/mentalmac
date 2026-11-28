@@ -1,0 +1,3748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MentalMac</title>
+<style>
+    :root {
+        --bg: #f1f5f9;
+        --surface: #ffffff;
+        --surface-2: #f8fafc;
+        --surface-3: #e2e8f0;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --text: #0f172a;
+        --text-muted: #64748b;
+        --text-subtle: #94a3b8;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --accent-soft: rgba(37, 99, 235, 0.1);
+        --danger: #dc2626;
+        --danger-soft: rgba(220, 38, 38, 0.12);
+        --success: #16a34a;
+        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+        --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+        --shadow-lg: 0 20px 45px -12px rgba(15, 23, 42, 0.25);
+        --radius: 14px;
+        --radius-sm: 9px;
+        --mono: 'JetBrains Mono', 'Cambria Math', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+        --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-2: #1e293b;
+        --surface-3: #334155;
+        --border: #1f2937;
+        --border-strong: #334155;
+        --text: #f1f5f9;
+        --text-muted: #94a3b8;
+        --text-subtle: #64748b;
+        --accent: #3b82f6;
+        --accent-hover: #2563eb;
+        --accent-soft: rgba(59, 130, 246, 0.16);
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.16);
+        --success: #4ade80;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 10px 28px -6px rgba(0, 0, 0, 0.45);
+        --shadow-lg: 0 24px 50px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    *, *::before, *::after {
+        box-sizing: border-box;
+    }
+
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        min-height: 100vh;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .app-shell {
+        width: 100%;
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 18px 16px 36px;
+        transition: max-width 0.2s ease;
+    }
+
+    .app-shell.focus-mode {
+        max-width: 640px;
+    }
+
+    .app-shell.focus-mode.wide-ops {
+        max-width: 820px;
+    }
+
+    /* Top Utility Bar */
+    .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+        gap: 10px;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        user-select: none;
+    }
+
+    .brand-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #2563eb, #4f46e5);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--mono);
+        font-weight: 800;
+        font-size: 1rem;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .brand-title {
+        font-size: 1.15rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 2px 8px;
+        border-radius: 999px;
+    }
+
+    .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 34px;
+        padding: 0 11px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .icon-btn:hover {
+        color: var(--text);
+        border-color: var(--border-strong);
+        background: var(--surface-2);
+    }
+
+    .icon-btn.active {
+        color: var(--accent);
+        border-color: var(--accent);
+        background: var(--accent-soft);
+    }
+
+    /* Main Responsive Grid */
+    .main-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+    }
+
+    .main-grid > * {
+        min-width: 0;
+    }
+
+    @media (min-width: 880px) {
+        .app-shell:not(.focus-mode) .main-grid {
+            grid-template-columns: 400px minmax(0, 1fr);
+            gap: 22px;
+        }
+    }
+
+    .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px;
+        box-shadow: var(--shadow-md);
+        min-width: 0;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hidden {
+        display: none !important;
+    }
+
+    /* Buttons */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: var(--radius-sm);
+        border: none;
+        font-family: var(--sans);
+        font-size: 0.96rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.08s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        user-select: none;
+    }
+
+    .btn:active:not(:disabled) {
+        transform: translateY(1px);
+    }
+
+    .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    .btn-primary {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+        background: var(--surface-2);
+        color: var(--text);
+        border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+        background: var(--surface-3);
+    }
+
+    .btn-danger-ghost {
+        background: transparent;
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        width: auto;
+        padding: 6px 11px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .btn-danger-ghost:hover {
+        background: var(--danger-soft);
+        color: var(--danger);
+        border-color: transparent;
+    }
+
+    .btn-sm {
+        padding: 7px 12px;
+        font-size: 0.82rem;
+        width: auto;
+    }
+
+    /* Setup Screen */
+    .section-title {
+        margin: 0 0 14px;
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+
+    .presets-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 18px;
+    }
+
+    .preset-chip {
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+        font-size: 0.76rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .preset-chip:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .preset-chip.active {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .settings-group {
+        margin-bottom: 14px;
+    }
+
+    .settings-label-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+    }
+
+    .settings-label-row label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .settings-hint {
+        font-size: 0.74rem;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .stepper-field {
+        display: flex;
+        align-items: stretch;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        background: var(--surface);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .stepper-field:focus-within {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .stepper-field input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        background: transparent;
+        color: var(--text);
+        text-align: center;
+        font-family: var(--mono);
+        font-size: 1.05rem;
+        font-weight: 700;
+        padding: 10px 6px;
+        outline: none;
+        -moz-appearance: textfield;
+    }
+
+    .stepper-field input::-webkit-outer-spin-button,
+    .stepper-field input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .step-btn {
+        width: 44px;
+        border: none;
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 1.15rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.12s ease;
+        user-select: none;
+        touch-action: manipulation;
+    }
+
+    .step-btn:first-child {
+        border-right: 1px solid var(--border);
+    }
+
+    .step-btn:last-child {
+        border-left: 1px solid var(--border);
+    }
+
+    .step-btn:hover {
+        background: var(--surface-3);
+    }
+
+    .step-btn:active {
+        background: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .run-meta-preview {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin: 16px 0 18px;
+        padding: 10px;
+        border-radius: var(--radius-sm);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        text-align: center;
+    }
+
+    .meta-pill-label {
+        font-size: 0.68rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+    }
+
+    .meta-pill-val {
+        font-family: var(--mono);
+        font-size: 0.86rem;
+        font-weight: 700;
+        margin-top: 2px;
+        color: var(--text);
+    }
+
+    .meta-pill-val.pos { color: var(--accent); }
+    .meta-pill-val.neg { color: var(--danger); }
+
+    /* Gameplay Screen */
+    .game-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .game-status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    #progress {
+        font-weight: 800;
+        font-size: 1.05rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .live-timer {
+        font-family: var(--mono);
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-variant-numeric: tabular-nums;
+        min-width: 56px;
+        text-align: center;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .live-timer.dimmed {
+        color: var(--text-subtle);
+    }
+
+    .game-actions {
+        display: flex;
+        gap: 6px;
+    }
+
+    .progress-track {
+        width: 100%;
+        height: 6px;
+        background: var(--surface-2);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #3b82f6, #6366f1);
+        border-radius: 999px;
+        transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .question-stage {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px 16px;
+        margin-bottom: 18px;
+        min-height: 94px;
+        width: 100%;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    #question-text {
+        font-family: var(--mono);
+        font-size: 1.85rem;
+        font-weight: 700;
+        text-align: center;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+        width: 100%;
+        min-width: 0;
+        line-height: 1.35;
+    }
+
+    #question-text.wrapped {
+        white-space: normal;
+        overflow-wrap: break-word;
+        word-break: normal;
+        line-height: 1.45;
+    }
+
+    /* Unified Scientific Notation Input */
+    .sci-input-bar {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    #answer-base {
+        flex: 1;
+        min-width: 0;
+        font-family: var(--mono);
+        font-size: 1.3rem;
+        font-weight: 700;
+        padding: 12px 14px;
+        border: 2px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        color: var(--text);
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #answer-base:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .exp-cluster {
+        display: flex;
+        align-items: stretch;
+        border: 2px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        overflow: hidden;
+        flex-shrink: 0;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+    }
+
+    .exp-cluster:focus-within {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .exp-cluster.exp-active .e-tag {
+        color: var(--accent);
+    }
+
+    .exp-cluster.exp-pulse {
+        transform: scale(1.04);
+    }
+
+    .e-tag {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 9px 0 10px;
+        font-family: var(--mono);
+        font-size: 0.94rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        background: var(--surface-2);
+        border-right: 1px solid var(--border);
+        user-select: none;
+        transition: color 0.15s ease;
+    }
+
+    .e-tag-inner {
+        display: inline-block;
+        line-height: 1;
+    }
+
+    .e-tag-inner sup {
+        font-size: 0.7em;
+        vertical-align: super;
+        line-height: 0;
+        position: relative;
+        top: -0.25em;
+        margin-left: 1px;
+    }
+
+    .exp-step-btn {
+        width: 38px;
+        border: none;
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 1.2rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+        touch-action: manipulation;
+        transition: background-color 0.1s ease, color 0.1s ease;
+    }
+
+    .exp-step-btn:hover {
+        background: var(--surface-3);
+    }
+
+    .exp-step-btn:active {
+        background: var(--accent);
+        color: #fff;
+    }
+
+    #answer-exp {
+        width: 48px;
+        border: none;
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 1.15rem;
+        font-weight: 700;
+        text-align: center;
+        padding: 8px 2px;
+        outline: none;
+    }
+
+    .input-helper-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 28px;
+        margin: 8px 2px 12px;
+        gap: 8px;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+    }
+
+    .value-preview {
+        font-family: var(--mono);
+        font-weight: 700;
+        color: var(--accent);
+        background: var(--accent-soft);
+        padding: 2px 8px;
+        border-radius: 6px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 65%;
+    }
+
+    .kbd-hints {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .kbd-hints kbd {
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        background: var(--surface-2);
+        border: 1px solid var(--border-strong);
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        padding: 1px 5px;
+        color: var(--text);
+    }
+
+    .reset-exp-btn {
+        border: 1px solid var(--border-strong);
+        background: var(--surface-2);
+        color: var(--text-muted);
+        border-radius: 6px;
+        padding: 3px 9px;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        touch-action: manipulation;
+    }
+
+    .reset-exp-btn:hover {
+        color: var(--text);
+        border-color: var(--accent);
+    }
+
+    /* History Log */
+    .log-panel {
+        margin-top: 16px;
+    }
+
+    .log-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        gap: 8px;
+    }
+
+    .log-header-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+    }
+
+    .log-tools {
+        display: flex;
+        gap: 6px;
+    }
+
+    .log-container {
+        max-height: 290px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding-right: 4px;
+    }
+
+    .log-entry {
+        flex-shrink: 0;
+        min-height: 46px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        display: flex;
+        align-items: stretch;
+        font-size: 0.85rem;
+        line-height: 1.4;
+        cursor: pointer;
+        animation: slideIn 0.18s ease-out;
+        transition: min-height 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease;
+    }
+
+    /* Sideways Tier Strip */
+    .log-tier-strip {
+        position: relative;
+        flex-shrink: 0;
+        width: 5px;
+        overflow: hidden;
+        transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        user-select: none;
+    }
+
+    .log-tier-strip.tier-red { background: #dc2626; color: #ffffff; }
+    .log-tier-strip.tier-purple { background: #9333ea; color: #ffffff; }
+    .log-tier-strip.tier-blue { background: #2563eb; color: #ffffff; }
+    .log-tier-strip.tier-green { background: #16a34a; color: #ffffff; }
+    .log-tier-strip.tier-low { background: #eab308; color: #0f172a; }
+
+    .log-tier-label {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-90deg);
+        white-space: nowrap;
+        font-size: 0.6rem;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        line-height: 1;
+        opacity: 0;
+        transition: opacity 0.16s ease;
+    }
+
+    .log-body {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+.log-body {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+    .log-left {
+        min-width: 0;
+        flex: 1;
+    }
+
+.log-expr {
+    font-family: var(--mono);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.log-eq {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.5; /* prevents ² superscript from clipping */
+}
+
+.log-eq-ans {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.log-ans-pill {
+    display: inline-block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1px 7px;
+    margin-left: 2px;
+    color: var(--text);
+}
+
+    /* Collapsible second line (Your answer & Time) */
+    .log-meta-wrap {
+        display: grid;
+        grid-template-rows: 0fr;
+        margin-top: 0;
+        opacity: 0;
+        transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1), margin-top 0.22s ease, opacity 0.16s ease;
+    }
+
+    .log-meta-inner {
+        overflow: hidden;
+    }
+
+    .log-meta {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+    }
+
+    /* Animated Transposable Score Pill */
+    .log-score-pill {
+        position: relative;
+        flex-shrink: 0;
+        width: 126px;
+        height: 32px;
+        border-radius: 7px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        font-family: var(--mono);
+        font-size: 0.88rem;
+        font-weight: 800;
+        transition: width 0.28s cubic-bezier(0.34, 1.35, 0.64, 1), height 0.28s cubic-bezier(0.34, 1.35, 0.64, 1);
+    }
+
+    .log-score-pill .score-raw,
+    .log-score-pill .log-arrow,
+    .log-score-pill .score-adj {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        white-space: nowrap;
+        line-height: 1;
+        transition: transform 0.28s cubic-bezier(0.34, 1.35, 0.64, 1);
+    }
+
+    .log-score-pill .score-raw {
+        transform: translate(calc(-50% - 33px), -50%);
+    }
+
+    .log-score-pill .log-arrow {
+        color: var(--text-muted);
+        font-weight: 600;
+        font-size: 0.88em;
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+
+    .log-score-pill .score-adj {
+        transform: translate(calc(-50% + 33px), -50%);
+    }
+
+    /* Expand on tap/click (all devices) */
+    .log-entry.expanded {
+        min-height: 100px;
+        border-color: var(--border-strong);
+    }
+
+    .log-entry.expanded .log-tier-strip {
+        width: 26px;
+    }
+
+    .log-entry.expanded .log-tier-label {
+        opacity: 1;
+        transition-delay: 0.06s;
+    }
+
+    .log-entry.expanded .log-meta-wrap {
+        grid-template-rows: 1fr;
+        margin-top: 5px;
+        opacity: 1;
+    }
+.log-entry.expanded .log-expr {
+    display: block;
+}
+.log-entry.expanded .log-eq {
+    white-space: normal;
+    overflow: visible;
+    word-break: break-word;
+}
+
+    /* Transpose score pill on PC endscreen when expanded */
+    .app-shell:not(.focus-mode) .log-entry.expanded .log-score-pill {
+        width: 72px;
+        height: 68px;
+    }
+
+    .app-shell:not(.focus-mode) .log-entry.expanded .log-score-pill .score-raw {
+        transform: translate(-50%, calc(-50% - 20px));
+    }
+
+    .app-shell:not(.focus-mode) .log-entry.expanded .log-score-pill .log-arrow {
+        transform: translate(-50%, -50%) rotate(90deg);
+    }
+
+    .app-shell:not(.focus-mode) .log-entry.expanded .log-score-pill .score-adj {
+        transform: translate(-50%, calc(-50% + 20px));
+    }
+
+    /* Expand on hover (desktop / mouse devices) */
+    @media (hover: hover) and (pointer: fine) {
+        .log-entry:hover {
+            min-height: 100px;
+            border-color: var(--border-strong);
+        }
+
+        .log-entry:hover .log-tier-strip {
+            width: 26px;
+        }
+
+        .log-entry:hover .log-tier-label {
+            opacity: 1;
+            transition-delay: 0.06s;
+        }
+
+        .log-entry:hover .log-meta-wrap {
+            grid-template-rows: 1fr;
+            margin-top: 5px;
+            opacity: 1;
+        }
+.log-entry:hover .log-expr {
+    display: block;
+}
+.log-entry:hover .log-eq {
+    white-space: normal;
+    overflow: visible;
+    word-break: break-word;
+}
+
+        /* PC Endscreen Only: Transpose Score Pill on Hover */
+        .app-shell:not(.focus-mode) .log-entry:hover .log-score-pill {
+            width: 72px;
+            height: 68px;
+        }
+
+        .app-shell:not(.focus-mode) .log-entry:hover .log-score-pill .score-raw {
+            transform: translate(-50%, calc(-50% - 20px));
+        }
+
+        .app-shell:not(.focus-mode) .log-entry:hover .log-score-pill .log-arrow {
+            transform: translate(-50%, -50%) rotate(90deg);
+        }
+
+        .app-shell:not(.focus-mode) .log-entry:hover .log-score-pill .score-adj {
+            transform: translate(-50%, calc(-50% + 20px));
+        }
+    }
+
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(-4px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Result Screen */
+    .result-hero {
+        text-align: center;
+        padding: 18px 14px;
+        border-radius: 12px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        margin-bottom: 14px;
+    }
+
+    .result-hero-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+    }
+
+    .result-hero-score {
+        font-family: var(--mono);
+        font-size: 2.5rem;
+        font-weight: 800;
+        line-height: 1.15;
+        margin: 4px 0;
+        letter-spacing: -0.02em;
+    }
+
+    .result-hero-score.tier-red { color: #dc2626; }
+    .result-hero-score.tier-purple { color: #9333ea; }
+    .result-hero-score.tier-blue { color: #2563eb; }
+    .result-hero-score.tier-green { color: #16a34a; }
+
+    .result-mods-row {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .mod-badge {
+        position: relative;
+        font-family: var(--mono);
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        color: var(--text-muted);
+        cursor: help;
+        user-select: none;
+        transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mod-badge.mod-pos {
+        border-color: rgba(59, 130, 246, 0.55);
+        color: var(--accent);
+    }
+
+    .mod-badge.mod-neg {
+        border-color: rgba(248, 113, 113, 0.55);
+        color: var(--danger);
+    }
+
+    .mod-badge:hover {
+        border-color: var(--accent);
+    }
+
+    .mod-badge::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%) translateY(4px);
+        background: var(--text);
+        color: var(--surface);
+        font-family: var(--sans);
+        font-size: 0.72rem;
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 5px 9px;
+        border-radius: 6px;
+        box-shadow: var(--shadow-md);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s ease, transform 0.15s ease;
+        z-index: 20;
+    }
+
+    .mod-badge:hover::after,
+    .mod-badge:focus::after {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .stat-card {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 11px 12px;
+    }
+
+    .stat-card-label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .stat-card-value {
+        font-family: var(--mono);
+        font-size: 1.2rem;
+        font-weight: 800;
+        margin-top: 2px;
+    }
+
+    .stat-card-sub {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    .submit-box {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 14px;
+        margin-bottom: 14px;
+    }
+
+    .submit-box label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .submit-row {
+        display: flex;
+        gap: 8px;
+    }
+
+    .text-input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: 0.92rem;
+        outline: none;
+    }
+
+    .text-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .submit-row .btn {
+        width: auto;
+        white-space: nowrap;
+        padding: 10px 16px;
+    }
+
+    .result-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    /* Leaderboard */
+    .leaderboard-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .leaderboard-title-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .leaderboard-title-group h3 {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 800;
+    }
+
+    .leaderboard-controls {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .info-panel {
+        background: var(--accent-soft);
+        border: 1px solid rgba(37, 99, 235, 0.25);
+        color: var(--text);
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        font-size: 0.82rem;
+        line-height: 1.5;
+        margin-bottom: 14px;
+    }
+
+    .info-panel ul {
+        margin: 4px 0 8px 18px;
+        padding: 0;
+    }
+
+    .lb-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+    }
+
+    .tab-container {
+        display: flex;
+        gap: 5px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        flex: 1;
+        min-width: 140px;
+    }
+
+    .tab-btn {
+        flex: 0 0 auto;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+        color: var(--text);
+        border-color: var(--border-strong);
+    }
+
+    .tab-btn.active {
+        background: var(--text);
+        color: var(--surface);
+        border-color: var(--text);
+    }
+
+    .lb-search {
+        width: 140px;
+        padding: 6px 10px;
+        font-size: 0.8rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        outline: none;
+    }
+
+    .lb-search:focus {
+        border-color: var(--accent);
+        background: var(--surface);
+    }
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.8rem;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        color: var(--text);
+    }
+
+    th, td {
+        padding: 8px 6px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    td {
+        color: var(--text);
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    th {
+        background: var(--surface-2);
+        color: var(--text-muted);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    td.col-name, th.col-name {
+        text-align: left;
+    }
+
+    td.col-name {
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .mobile-meta {
+        display: none;
+        font-size: 0.68rem;
+        font-weight: 500;
+        color: var(--text-muted);
+    }
+
+    .rank-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        font-weight: 800;
+        font-size: 0.75rem;
+    }
+
+    .rank-1 { background: rgba(234, 179, 8, 0.22); color: #a16207; }
+    .rank-2 { background: rgba(148, 163, 184, 0.25); color: #475569; }
+    .rank-3 { background: rgba(217, 119, 6, 0.2); color: #9a3412; }
+
+    [data-theme="dark"] .rank-1 { color: #fde047; }
+    [data-theme="dark"] .rank-2 { color: #cbd5e1; }
+    [data-theme="dark"] .rank-3 { color: #fdba74; }
+
+    .lb-row {
+        cursor: pointer;
+        transition: filter 0.12s ease;
+    }
+
+    .lb-row:hover {
+        filter: brightness(0.96);
+    }
+
+    [data-theme="dark"] .lb-row:hover {
+        filter: brightness(1.15);
+    }
+
+    .lb-detail-row td {
+        background: var(--surface-2);
+        color: var(--text-muted);
+        font-size: 0.76rem;
+        text-align: left;
+        padding: 8px 12px;
+        line-height: 1.5;
+    }
+
+    .lb-bonus-pos { color: var(--accent); font-weight: 700; }
+    .lb-bonus-neg { color: var(--danger); font-weight: 700; }
+
+    .dotted-val {
+        border-bottom: 1px dotted var(--text-subtle);
+    }
+
+    /* Graph Modal */
+    .graph-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.68);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+    }
+
+    .graph-content {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 18px;
+        border-radius: var(--radius);
+        width: 100%;
+        max-width: 720px;
+        position: relative;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .graph-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .graph-modal-header h3 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 800;
+    }
+
+    .graph-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .graph-zoom-group {
+        display: flex;
+        gap: 6px;
+    }
+
+    .graph-hint {
+        font-size: 0.74rem;
+        color: var(--text-muted);
+    }
+
+    #acc-time-graph {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 8px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        touch-action: none;
+    }
+
+    #graph-tooltip {
+        position: fixed;
+        display: none;
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-family: var(--sans);
+        font-size: 12px;
+        color: var(--text);
+        box-shadow: var(--shadow-lg);
+        pointer-events: none;
+        z-index: 1100;
+        line-height: 1.45;
+        max-width: 240px;
+    }
+
+    #graph-tooltip span.err {
+        color: var(--danger);
+        font-size: 0.9em;
+    }
+
+    .toast {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        background: var(--text);
+        color: var(--surface);
+        padding: 8px 16px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.2s ease;
+        z-index: 1200;
+        box-shadow: var(--shadow-md);
+    }
+
+    .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    /* Mobile Tweaks */
+    @media (max-width: 600px) {
+        .app-shell {
+            padding: 8px 8px 22px;
+        }
+        .topbar {
+            margin-bottom: 10px;
+        }
+        .brand-icon {
+            width: 30px;
+            height: 30px;
+            font-size: 0.92rem;
+        }
+        .card {
+            padding: 14px 12px;
+            border-radius: 12px;
+        }
+        .progress-track {
+            margin-bottom: 14px;
+        }
+        .kbd-hints {
+            display: none;
+        }
+        .question-stage {
+            padding: 16px 10px;
+            min-height: 74px;
+            margin-bottom: 14px;
+        }
+        #answer-base {
+            font-size: 1.15rem;
+            padding: 10px 10px;
+        }
+        .exp-step-btn {
+            width: 36px;
+        }
+        #answer-exp {
+            width: 42px;
+            font-size: 1.05rem;
+        }
+        .e-tag {
+            padding: 0 6px 0 8px;
+            font-size: 0.86rem;
+        }
+        .input-helper-row {
+            min-height: 22px;
+            margin: 6px 2px 10px;
+        }
+        .log-entry {
+            min-height: 42px;
+        }
+        .log-entry.expanded {
+            min-height: 94px;
+        }
+        .log-entry.expanded .log-tier-strip {
+            width: 24px;
+        }
+        .log-tier-label {
+            font-size: 0.56rem;
+        }
+        .log-body {
+            padding: 7px 10px;
+            gap: 8px;
+        }
+        .log-score-pill {
+            width: 110px;
+            height: 28px;
+            font-size: 0.78rem;
+        }
+        .log-score-pill .score-raw {
+            transform: translate(calc(-50% - 29px), -50%);
+        }
+        .log-score-pill .score-adj {
+            transform: translate(calc(-50% + 29px), -50%);
+        }
+        /* Mobile: Transpose Score Pill BOTH in-game and on endscreen */
+        .log-entry.expanded .log-score-pill {
+            width: 62px;
+            height: 60px;
+        }
+        .log-entry.expanded .log-score-pill .score-raw {
+            transform: translate(-50%, calc(-50% - 17px));
+        }
+        .log-entry.expanded .log-score-pill .log-arrow {
+            transform: translate(-50%, -50%) rotate(90deg);
+        }
+        .log-entry.expanded .log-score-pill .score-adj {
+            transform: translate(-50%, calc(-50% + 17px));
+        }
+        .col-qs, .col-sf {
+            display: none;
+        }
+        .mobile-meta {
+            display: block;
+        }
+        .lb-search {
+            width: 100%;
+        }
+        .result-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div id="app-shell" class="app-shell">
+    <!-- Top Bar -->
+    <div class="topbar">
+        <div class="brand">
+            <div class="brand-icon">M</div>
+            <div>
+                <div class="brand-title">MentalMac</div>
+            </div>
+            <span id="mode-badge" class="brand-badge hidden">1 Op &middot; 2 SF</span>
+        </div>
+        <div class="topbar-actions">
+            <button id="theme-toggle-btn" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle theme">
+                <span id="theme-icon">&#9728;</span>
+                <span id="theme-label">Light</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <!-- Primary Left / Center Column -->
+        <div id="primary-col">
+            <!-- Setup Screen -->
+            <div id="setup-screen" class="card">
+                <h2 class="section-title">Game Settings</h2>
+
+                <div class="presets-row">
+                    <button type="button" class="preset-chip" data-qs="10" data-sf="2" data-ops="1">Standard</button>
+                    <button type="button" class="preset-chip" data-qs="10" data-sf="2" data-ops="2">2 Ops</button>
+                    <button type="button" class="preset-chip" data-qs="10" data-sf="3" data-ops="1">3 SF</button>
+                    <button type="button" class="preset-chip" data-qs="20" data-sf="2" data-ops="1">Marathon</button>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-label-row">
+                        <label for="num-questions">Number of Questions</label>
+                        <span class="settings-hint">Baseline: 10</span>
+                    </div>
+                    <div class="stepper-field">
+                        <button type="button" class="step-btn" data-target="num-questions" data-delta="-1" aria-label="Decrease questions">&minus;</button>
+                        <input type="number" id="num-questions" value="10" min="1" autocomplete="off">
+                        <button type="button" class="step-btn" data-target="num-questions" data-delta="1" aria-label="Increase questions">+</button>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-label-row">
+                        <label for="sig-figs">Significant Figures</label>
+                        <span class="settings-hint">Baseline: 2</span>
+                    </div>
+                    <div class="stepper-field">
+                        <button type="button" class="step-btn" data-target="sig-figs" data-delta="-1" aria-label="Decrease significant figures">&minus;</button>
+                        <input type="number" id="sig-figs" value="2" min="1" autocomplete="off">
+                        <button type="button" class="step-btn" data-target="sig-figs" data-delta="1" aria-label="Increase significant figures">+</button>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-label-row">
+                        <label for="num-ops">Operations per Question</label>
+                    </div>
+                    <div class="stepper-field">
+                        <button type="button" class="step-btn" data-target="num-ops" data-delta="-1" aria-label="Decrease operations">&minus;</button>
+                        <input type="number" id="num-ops" value="1" min="1" autocomplete="off">
+                        <button type="button" class="step-btn" data-target="num-ops" data-delta="1" aria-label="Increase operations">+</button>
+                    </div>
+                </div>
+
+                <div class="run-meta-preview">
+                    <div>
+                        <div class="meta-pill-label">Half-Life</div>
+                        <div id="preview-halflife" class="meta-pill-val">20.0s</div>
+                    </div>
+                    <div>
+                        <div class="meta-pill-label">95% Target</div>
+                        <div id="preview-target" class="meta-pill-val">3.3s</div>
+                    </div>
+                    <div>
+                        <div class="meta-pill-label">Modifier</div>
+                        <div id="preview-mod" class="meta-pill-val">1x</div>
+                    </div>
+                </div>
+
+                <button id="start-btn" class="btn btn-primary">Start Game</button>
+            </div>
+
+            <!-- Gameplay Screen -->
+            <div id="game-screen" class="card hidden">
+                <div class="game-header">
+                    <div class="game-status">
+                        <div id="progress">Q 1 / 10</div>
+                        <div id="live-timer" class="live-timer" title="Click to show/hide live timer">0.0s</div>
+                    </div>
+                    <div class="game-actions">
+                        <button id="in-game-restart-btn" class="btn btn-danger-ghost" title="Restart with same settings (Alt+R)">&#8635; Restart</button>
+                        <button id="in-game-home-btn" class="btn btn-danger-ghost" title="Back to Settings">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 10.5L12 3l9 7.5"/>
+                                <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+                            </svg>
+                            <span>Setup</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="progress-track">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+
+                <div class="question-stage">
+                    <div id="question-text"></div>
+                </div>
+
+                <div class="sci-input-bar">
+                    <input type="text" inputmode="decimal" id="answer-base" placeholder="Enter answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" autofocus>
+                    <div id="exp-cluster" class="exp-cluster">
+                        <span class="e-tag"><span class="e-tag-inner">&times;10<sup>e</sup></span></span>
+                        <button type="button" id="exp-dec-btn" class="exp-step-btn" tabindex="-1" title="Decrement exponent (Down / S)" aria-label="Decrement exponent">&minus;</button>
+                        <input type="text" inputmode="numeric" id="answer-exp" value="0" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Exponent">
+                        <button type="button" id="exp-inc-btn" class="exp-step-btn" tabindex="-1" title="Increment exponent (Up / W)" aria-label="Increment exponent">+</button>
+                    </div>
+                </div>
+
+                <div class="input-helper-row">
+                    <div id="value-preview" class="value-preview hidden"></div>
+                    <div id="kbd-hints" class="kbd-hints">
+                        <span><kbd>&uarr;</kbd><kbd>&darr;</kbd> / <kbd>W</kbd><kbd>S</kbd> exp</span>
+                        <span><kbd>e</kbd> toggle</span>
+                        <span><kbd>Enter</kbd> submit</span>
+                    </div>
+                    <button type="button" id="reset-exp-btn" class="reset-exp-btn hidden" tabindex="-1">Reset e &rarr; 0</button>
+                </div>
+
+                <button id="submit-btn" class="btn btn-primary">Submit Answer</button>
+            </div>
+
+            <!-- Game Over Screen -->
+            <div id="result-screen" class="card hidden">
+                <div class="result-hero">
+                    <div class="result-hero-label">Final Score</div>
+                    <div id="final-final-wrap" class="result-hero-score"><span id="final-final"></span>%</div>
+                    <div id="final-mods" class="result-mods-row"></div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-card-label">Raw Accuracy</div>
+                        <div class="stat-card-value"><span id="final-raw"></span>%</div>
+                        <div class="stat-card-sub">Eff. Error: <span id="final-error"></span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-label">Time-Adjusted</div>
+                        <div class="stat-card-value"><span id="final-adj"></span>%</div>
+                        <div class="stat-card-sub">Eff. Pace: <span id="final-pace"></span></div>
+                    </div>
+                </div>
+
+                <!-- Submit Form -->
+                <div id="submit-box" class="submit-box">
+                    <label for="player-name">Submit to Leaderboard</label>
+                    <div class="submit-row">
+                        <input type="text" id="player-name" class="text-input" placeholder="Your name" maxlength="15" autocomplete="off" autocorrect="off" spellcheck="false">
+                        <button id="send-score-btn" class="btn btn-primary">Submit</button>
+                    </div>
+                </div>
+
+                <div class="result-actions">
+                    <button id="play-again-same-btn" class="btn btn-primary">&#8635; Play Again</button>
+                    <button id="restart-btn" class="btn btn-secondary">Change Settings</button>
+                </div>
+            </div>
+
+            <!-- Live / Post-Run Question Log -->
+            <div id="log-panel" class="card log-panel hidden">
+                <div class="log-header">
+                    <span class="log-header-title">Run History</span>
+                    <div id="transcript-tools" class="log-tools hidden">
+                        <button id="copy-transcript-btn" class="btn btn-secondary btn-sm">Copy</button>
+                        <button id="download-transcript-btn" class="btn btn-secondary btn-sm">Download .txt</button>
+                    </div>
+                </div>
+                <div id="log-container" class="log-container"></div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Column -->
+        <div id="leaderboard-section" class="card">
+            <div class="leaderboard-header">
+                <div class="leaderboard-title-group">
+                    <h3>Leaderboard</h3>
+                </div>
+                <div class="leaderboard-controls">
+                    <button id="refresh-lb-btn" class="icon-btn" title="Refresh Leaderboard" aria-label="Refresh Leaderboard">&#8635;</button>
+                    <button id="graph-btn" class="icon-btn" title="View Accuracy vs Time Graph">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 3v18h18"/>
+                            <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
+                        </svg>
+                        <span>Graph</span>
+                    </button>
+                    <button id="info-btn" class="icon-btn" title="Scoring Info" aria-label="Scoring Info">?</button>
+                </div>
+            </div>
+
+            <div id="info-panel" class="info-panel hidden">
+                <strong>How are players ranked?</strong><br>
+                Sorted by <em>Final Score = Adjusted Score + Q Volume Adjustment + SF Bonus</em>.
+                <ul>
+                    <li><strong>10+ Qs:</strong> +0.25% multiplier to Adjusted Score per extra question (e.g. 12 Qs = 1.005x)</li>
+                    <li><strong>&lt;10 Qs:</strong> Escalating penalty (-1% for 9 Qs, -2.5% for 8 Qs, -4.5% for 7 Qs, etc.)</li>
+                    <li><strong>1 SF:</strong> -25% penalty &amp; double time penalty</li>
+                    <li><strong>2 SF:</strong> Baseline (0%) &middot; <strong>3+ SF:</strong> +2% per additional SF</li>
+                </ul>
+                <em>Raw Score</em> uses exponential error decay. <em>Adjusted Score</em> applies sigmoid time decay. Tap or hover any row to inspect effective error and pace.
+            </div>
+
+            <div class="lb-toolbar">
+                <div id="tab-container" class="tab-container"></div>
+                <input type="text" id="lb-search" class="lb-search" placeholder="Filter player..." autocomplete="off">
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th class="col-name">Name</th>
+                            <th class="col-qs">Qs</th>
+                            <th class="col-sf">SF</th>
+                            <th>Raw</th>
+                            <th>Time-Adj</th>
+                            <th>Final</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body">
+                        <tr><td colspan="7" style="padding: 18px; color: var(--text-muted);">Loading scores...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Graph Modal -->
+<div id="graph-modal" class="graph-modal">
+    <div class="graph-content">
+        <div class="graph-modal-header">
+            <h3>Raw Accuracy vs Time (<span id="graph-op-label">1</span> Ops)</h3>
+            <button id="close-graph-btn" class="icon-btn" aria-label="Close Graph">&times;</button>
+        </div>
+        <div class="graph-toolbar">
+            <div class="graph-zoom-group">
+                <button id="graph-zoom-in" class="icon-btn" title="Zoom In">+</button>
+                <button id="graph-zoom-out" class="icon-btn" title="Zoom Out">&minus;</button>
+                <button id="graph-reset-view" class="icon-btn" title="Reset View">Reset</button>
+            </div>
+            <button id="zoom-toggle-btn" class="icon-btn">Show Non-Standard</button>
+        </div>
+        <canvas id="acc-time-graph"></canvas>
+        <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+            <span class="graph-hint">Drag to pan &middot; Scroll or pinch to zoom &middot; Hover or tap dots for details</span>
+        </div>
+    </div>
+</div>
+
+<div id="graph-tooltip"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyeXFXJcdNmAEfmIGh5UJKfPlJUNvgSW3WsYztsI48zw58Juw00hBTj1sy_52Zp5d1Q/exec";
+    const TARGET_SCORE = 0.95;
+
+    function safeGet(key, fallback) {
+        try {
+            const val = localStorage.getItem(key);
+            return val !== null ? val : fallback;
+        } catch (e) {
+            return fallback;
+        }
+    }
+    function safeSet(key, val) {
+        try { localStorage.setItem(key, String(val)); } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // --- UNCHANGED SCORING FUNCTIONS ---
+    function getQuestionBonus(qs, adjScore) {
+        if (qs >= 10) {
+            return adjScore * ((qs - 10) * 0.0025);
+        }
+        const k = 10 - qs;
+        return -(0.25 * k * k + 0.75 * k);
+    }
+
+    function getSfBonus(sf) {
+        if (sf === 1) return -25.0;
+        if (sf === 2) return 0.0;
+        return (sf - 2) * 2.0;
+    }
+
+    function getTierInfo(score) {
+        if (score >= 98) return { cls: 'tier-red', label: 'Supreme (98%+)' };
+        if (score >= 95) return { cls: 'tier-purple', label: 'Elite (>95%)' };
+        if (score >= 90) return { cls: 'tier-blue', label: 'Formidable (>90%)' };
+        if (score >= 70) return { cls: 'tier-green', label: 'Competent (>70%)' };
+        return { cls: 'tier-low', label: 'Novice (<70%)' };
+    }
+
+    // Smooth boundary-centered gradient: each tier holds its hue across its core
+    // and transitions symmetrically across each threshold (70, 90, 95, 98).
+    function getScoreGradientColor(score) {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const c = isDark ? {
+            yellow: [250, 204, 21],
+            green:  [74,  222, 128],
+            blue:   [96,  165, 250],
+            purple: [192, 132, 252],
+            red:    [248, 113, 113]
+        } : {
+            yellow: [180, 126, 4],
+            green:  [22,  163, 74],
+            blue:   [37,  99,  235],
+            purple: [147, 51,  234],
+            red:    [220, 38,  38]
+        };
+
+        const stops = [
+            { s: 0,    rgb: c.yellow },
+            { s: 66,   rgb: c.yellow }, // 50/50 at 70
+            { s: 74,   rgb: c.green  },
+            { s: 88,   rgb: c.green  }, // 50/50 at 90
+            { s: 92,   rgb: c.blue   },
+            { s: 93.8, rgb: c.blue   }, // 50/50 at 95
+            { s: 96.2, rgb: c.purple },
+            { s: 97.2, rgb: c.purple }, // 50/50 at 98
+            { s: 98.8, rgb: c.red    },
+            { s: 100,  rgb: c.red    }
+        ];
+
+        const clamped = Math.max(0, Math.min(100, score));
+        for (let i = 0; i < stops.length - 1; i++) {
+            const a = stops[i];
+            const b = stops[i + 1];
+            if (clamped >= a.s && clamped <= b.s) {
+                const t = b.s === a.s ? 0 : (clamped - a.s) / (b.s - a.s);
+                const r = Math.round(a.rgb[0] + (b.rgb[0] - a.rgb[0]) * t);
+                const g = Math.round(a.rgb[1] + (b.rgb[1] - a.rgb[1]) * t);
+                const bl = Math.round(a.rgb[2] + (b.rgb[2] - a.rgb[2]) * t);
+                return `rgb(${r}, ${g}, ${bl})`;
+            }
+        }
+        return `rgb(${c.red[0]}, ${c.red[1]}, ${c.red[2]})`;
+    }
+
+    function refreshLogScoreColors() {
+        document.querySelectorAll('.log-score-val[data-score]').forEach(el => {
+            el.style.color = getScoreGradientColor(parseFloat(el.dataset.score));
+        });
+    }
+
+    let state = {
+        totalQs: 10, sigFigs: 2, ops: 1, currentQ: 0,
+        totalRaw: 0, totalAdj: 0, startTime: 0,
+        currentAns: 0, currentExprStr: '',
+        finalRawAvg: 0, finalAdjAvg: 0, finalFinal: 0,
+        halfLife: 60.0, targetTime: 30.0, k: 0,
+        opCounts: {}, maxPerOp: 0,
+        transcriptLogs: [],
+        isPlaying: false
+    };
+
+    let globalLeaderboardData = {};
+    let currentOpTab = Math.max(1, parseInt(safeGet('mm_ops', '1'), 10) || 1);
+    let isLeaderboardLoading = true;
+    let showNonStandard = false;
+    let showLiveTimer = safeGet('mm_show_timer', '1') === '1';
+    let liveTimerRaf = null;
+    let expandedRowKey = null;
+
+    const GRAPH_W = 640;
+    const GRAPH_H = 420;
+    let gView = null;
+    let renderedPoints = [];
+    let isDraggingGraph = false;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+    let pointerDownX = 0;
+    let pointerDownY = 0;
+    let activePinchDist = null;
+
+    const els = {
+        shell: document.getElementById('app-shell'),
+        modeBadge: document.getElementById('mode-badge'),
+        setup: document.getElementById('setup-screen'),
+        game: document.getElementById('game-screen'),
+        result: document.getElementById('result-screen'),
+        logPanel: document.getElementById('log-panel'),
+        logs: document.getElementById('log-container'),
+        transcriptTools: document.getElementById('transcript-tools'),
+        qText: document.getElementById('question-text'),
+        ansBase: document.getElementById('answer-base'),
+        ansExp: document.getElementById('answer-exp'),
+        expCluster: document.getElementById('exp-cluster'),
+        expDecBtn: document.getElementById('exp-dec-btn'),
+        expIncBtn: document.getElementById('exp-inc-btn'),
+        resetExpBtn: document.getElementById('reset-exp-btn'),
+        valuePreview: document.getElementById('value-preview'),
+        kbdHints: document.getElementById('kbd-hints'),
+        progress: document.getElementById('progress'),
+        progressFill: document.getElementById('progress-fill'),
+        liveTimer: document.getElementById('live-timer'),
+        sendScoreBtn: document.getElementById('send-score-btn'),
+        playerName: document.getElementById('player-name'),
+        submitBox: document.getElementById('submit-box'),
+        leaderboardSection: document.getElementById('leaderboard-section'),
+        leaderboardBody: document.getElementById('leaderboard-body'),
+        tabContainer: document.getElementById('tab-container'),
+        lbSearch: document.getElementById('lb-search'),
+        infoBtn: document.getElementById('info-btn'),
+        infoPanel: document.getElementById('info-panel'),
+        graphBtn: document.getElementById('graph-btn'),
+        graphModal: document.getElementById('graph-modal'),
+        closeGraphBtn: document.getElementById('close-graph-btn'),
+        zoomToggleBtn: document.getElementById('zoom-toggle-btn'),
+        canvas: document.getElementById('acc-time-graph'),
+        tooltip: document.getElementById('graph-tooltip'),
+        numQuestions: document.getElementById('num-questions'),
+        sigFigs: document.getElementById('sig-figs'),
+        numOps: document.getElementById('num-ops'),
+        previewHalfLife: document.getElementById('preview-halflife'),
+        previewTarget: document.getElementById('preview-target'),
+        previewMod: document.getElementById('preview-mod')
+    };
+
+    // Tap to expand/collapse run history entries (especially for mobile)
+    els.logs.addEventListener('click', (e) => {
+        const entry = e.target.closest('.log-entry');
+        if (!entry) return;
+        const wasExpanded = entry.classList.contains('expanded');
+        els.logs.querySelectorAll('.log-entry.expanded').forEach(el => el.classList.remove('expanded'));
+        if (!wasExpanded) entry.classList.add('expanded');
+    });
+
+    // --- THEME (DARK BY DEFAULT) ---
+    function applyTheme(theme, persist = false) {
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('theme-icon').innerHTML = theme === 'dark' ? '&#9728;' : '&#9790;';
+        document.getElementById('theme-label').textContent = theme === 'dark' ? 'Light' : 'Dark';
+        if (persist) safeSet('mm_theme_pref', theme);
+        if (!isLeaderboardLoading) renderTable(currentOpTab);
+        refreshLogScoreColors();
+        if (els.graphModal.style.display === 'flex') drawGraph();
+    }
+
+    const savedTheme = safeGet('mm_theme_pref', 'dark');
+    applyTheme(savedTheme, false);
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        applyTheme(current === 'dark' ? 'light' : 'dark', true);
+    });
+
+    // --- SETUP SETTINGS & PREVIEW ---
+    function syncLeaderboardToOps(opsVal) {
+        const op = Math.max(1, parseInt(opsVal, 10) || 1);
+        if (currentOpTab !== op) {
+            currentOpTab = op;
+            gView = null;
+            expandedRowKey = null;
+            if (!isLeaderboardLoading) {
+                renderTabs();
+            }
+        }
+    }
+
+    function updateSetupPreview(syncOpsTab = false) {
+        const qs = Math.max(1, parseInt(els.numQuestions.value, 10) || 10);
+        const sf = Math.max(1, parseInt(els.sigFigs.value, 10) || 2);
+        const ops = Math.max(1, parseInt(els.numOps.value, 10) || 1);
+
+        let hl = 20.0 + ((ops - 1) * 10.0);
+        if (sf === 1) hl /= 2.0;
+        const target = hl / 6.0;
+
+        els.previewHalfLife.textContent = hl.toFixed(1) + 's';
+        els.previewTarget.textContent = target.toFixed(1) + 's';
+
+        let parts = [];
+        let tone = '';
+        if (qs >= 10) {
+            const mult = 1 + (qs - 10) * 0.0025;
+            parts.push(`${parseFloat(mult.toFixed(4))}x`);
+            if (qs > 10) tone = 'pos';
+        } else {
+            const pen = getQuestionBonus(qs, 100);
+            parts.push(`${pen.toFixed(1)}%`);
+            tone = 'neg';
+        }
+        const sfB = getSfBonus(sf);
+        if (sfB !== 0) {
+            parts.push(`${sfB > 0 ? '+' : ''}${sfB}%`);
+            if (sfB < 0) tone = 'neg';
+            else if (tone !== 'neg') tone = 'pos';
+        }
+
+        els.previewMod.textContent = parts.join(', ');
+        els.previewMod.className = 'meta-pill-val' + (tone ? ' ' + tone : '');
+
+        document.querySelectorAll('.preset-chip').forEach(chip => {
+            const match = Number(chip.dataset.qs) === qs && Number(chip.dataset.sf) === sf && Number(chip.dataset.ops) === ops;
+            chip.classList.toggle('active', match);
+        });
+
+        if (syncOpsTab) {
+            syncLeaderboardToOps(ops);
+        }
+    }
+
+    els.numQuestions.value = safeGet('mm_qs', '10');
+    els.sigFigs.value = safeGet('mm_sf', '2');
+    els.numOps.value = safeGet('mm_ops', '1');
+    updateSetupPreview(true);
+
+    els.numQuestions.addEventListener('input', () => updateSetupPreview(false));
+    els.sigFigs.addEventListener('input', () => updateSetupPreview(false));
+    els.numOps.addEventListener('input', () => updateSetupPreview(true));
+
+    [els.numQuestions, els.sigFigs, els.numOps].forEach(inp => {
+        inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') startGame();
+        });
+    });
+
+    document.querySelectorAll('.step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const target = document.getElementById(btn.dataset.target);
+            const delta = parseInt(btn.dataset.delta, 10);
+            const cur = parseInt(target.value, 10) || 1;
+            target.value = Math.max(1, cur + delta);
+            updateSetupPreview(btn.dataset.target === 'num-ops');
+        });
+    });
+
+    document.querySelectorAll('.preset-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            els.numQuestions.value = chip.dataset.qs;
+            els.sigFigs.value = chip.dataset.sf;
+            els.numOps.value = chip.dataset.ops;
+            updateSetupPreview(true);
+        });
+    });
+
+    // --- MOBILE VIEWPORT SCROLL GUARD ---
+    function keepHeaderVisibleOnMobile() {
+        if (!state.isPlaying || window.innerWidth > 600) return;
+        const vv = window.visualViewport;
+        const checkAndScroll = () => {
+            if (!state.isPlaying) return;
+            const visibleH = vv ? vv.height : window.innerHeight;
+            const inputRect = els.ansBase.getBoundingClientRect();
+            const docTopInputBottom = inputRect.bottom + window.scrollY;
+            if (docTopInputBottom <= visibleH - 6) {
+                window.scrollTo(0, 0);
+            }
+        };
+        setTimeout(checkAndScroll, 60);
+        setTimeout(checkAndScroll, 220);
+    }
+
+    els.ansBase.addEventListener('focus', keepHeaderVisibleOnMobile);
+    els.ansExp.addEventListener('focus', keepHeaderVisibleOnMobile);
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', keepHeaderVisibleOnMobile);
+    }
+
+    // --- UNCHANGED GENERATION & SCORING MATH ---
+    function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateNumber(sigFigs) {
+        if (sigFigs < 1) sigFigs = 1;
+        const baseMin = Math.pow(10, sigFigs - 1);
+        const baseMax = Math.pow(10, sigFigs) - 1;
+
+        let base = randomInt(baseMin, baseMax);
+        const exp = randomInt(-(sigFigs - 1), 0);
+
+        if (sigFigs > 1 && exp < 0) {
+            while (base % 10 === 0) {
+                base = randomInt(baseMin, baseMax);
+            }
+        }
+
+        return parseFloat((base * Math.pow(10, exp)).toPrecision(sigFigs));
+    }
+
+    function calculateRawScore(actual, user) {
+        if (actual === 0) return user === 0 ? 100.0 : 0.0;
+
+        let minError = Math.abs((actual - user) / actual);
+
+        const minSF = state.sigFigs + 2;
+        for (let sf = minSF; sf <= 8; sf++) {
+            const targetRounded = Number(actual.toPrecision(sf));
+            const errRounded = Math.abs((targetRounded - user) / targetRounded);
+            if (errRounded < minError) minError = errRounded;
+
+            const factor = Math.pow(10, Math.floor(Math.log10(Math.abs(actual))) + 1 - sf);
+            const targetTrunc = Math.trunc(actual / factor) * factor;
+            const errTrunc = Math.abs((targetTrunc - user) / targetTrunc);
+            if (errTrunc < minError) minError = errTrunc;
+        }
+
+        const halfScoreError = 0.10;
+        const k = Math.LN2 / halfScoreError;
+
+        return 100.0 * Math.exp(-k * minError);
+    }
+
+    function stripOuterParens(s) {
+        if (s.startsWith('(') && s.endsWith(')')) {
+            let depth = 0;
+            for (let i = 0; i < s.length; i++) {
+                if (s[i] === '(') depth++;
+                else if (s[i] === ')') depth--;
+                if (depth === 0 && i < s.length - 1) return s;
+            }
+            return s.slice(1, -1);
+        }
+        return s;
+    }
+
+    function generateExpression(n, sigFigs, allowedOps) {
+        const emptyCounts = () => ({ '+': 0, '-': 0, '*': 0, '/': 0, 'square': 0, 'sqrt': 0 });
+        if (n === 0) {
+            const val = generateNumber(sigFigs);
+            return { val: val, str: val.toString(), op: 'leaf', counts: emptyCounts() };
+        }
+
+        const opsList = allowedOps && allowedOps.length > 0 ? allowedOps : ['+', '-', '*', '/', 'square', 'sqrt'];
+
+        while (true) {
+            const op = opsList[Math.floor(Math.random() * opsList.length)];
+            try {
+                if (['+', '-', '*', '/'].includes(op)) {
+                    const leftN = randomInt(0, n - 1);
+                    const rightN = (n - 1) - leftN;
+                    let left = generateExpression(leftN, sigFigs, allowedOps);
+                    let right = generateExpression(rightN, sigFigs, allowedOps);
+
+                    let combinedCounts = {
+                        '+': left.counts['+'] + right.counts['+'],
+                        '-': left.counts['-'] + right.counts['-'],
+                        '*': left.counts['*'] + right.counts['*'],
+                        '/': left.counts['/'] + right.counts['/'],
+                        'square': left.counts['square'] + right.counts['square'],
+                        'sqrt': left.counts['sqrt'] + right.counts['sqrt']
+                    };
+                    combinedCounts[op]++;
+
+                    if (op === '+') return { val: left.val + right.val, str: `(${left.str} + ${right.str})`, op, counts: combinedCounts };
+                    if (op === '-') {
+                        if (Math.abs(left.val - right.val) < 1e-5) continue;
+                        if (left.val < right.val) [left, right] = [right, left];
+                        return { val: left.val - right.val, str: `(${left.str} - ${right.str})`, op, counts: combinedCounts };
+                    }
+                    if (op === '*') return { val: left.val * right.val, str: `(${left.str} * ${right.str})`, op, counts: combinedCounts };
+                    if (op === '/') {
+                        if (Math.abs(right.val) < 1e-5) continue;
+                        return { val: left.val / right.val, str: `(${left.str} / ${right.str})`, op, counts: combinedCounts };
+                    }
+                } else if (op === 'square') {
+                    const c = generateExpression(n - 1, sigFigs, allowedOps);
+                    if (c.op === 'sqrt') continue;
+                    const exprStr = c.op === 'leaf' ? `${c.str}<sup>2</sup>` : `(${stripOuterParens(c.str)})<sup>2</sup>`;
+                    let counts = { ...c.counts };
+                    counts['square']++;
+                    return { val: Math.pow(c.val, 2), str: exprStr, op, counts: counts };
+                } else if (op === 'sqrt') {
+                    const c = generateExpression(n - 1, sigFigs, allowedOps);
+                    if (c.op === 'square' || c.val < 0) continue;
+                    let counts = { ...c.counts };
+                    counts['sqrt']++;
+                    return { val: Math.sqrt(c.val), str: `&radic;(${stripOuterParens(c.str)})`, op, counts: counts };
+                }
+            } catch (e) { continue; }
+        }
+    }
+
+    function colorizeParens(str) {
+        const parenCount = (str.match(/\(/g) || []).length;
+        if (parenCount <= 1) return str;
+
+        const colors = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#06b6d4'];
+        let depth = 0;
+        let result = '';
+        let inTag = false;
+
+        for (let i = 0; i < str.length; i++) {
+            const char = str[i];
+            if (char === '<') inTag = true;
+            if (char === '>') {
+                inTag = false;
+                result += char;
+                continue;
+            }
+            if (!inTag) {
+                if (char === '(') {
+                    const color = colors[depth % colors.length];
+                    result += `<span style="color: ${color}; font-weight: 900;">(</span>`;
+                    depth++;
+                } else if (char === ')') {
+                    depth--;
+                    const color = colors[Math.max(0, depth) % colors.length];
+                    result += `<span style="color: ${color}; font-weight: 900;">)</span>`;
+                } else {
+                    result += char;
+                }
+            } else {
+                result += char;
+            }
+        }
+        return result;
+    }
+
+    // --- LIVE TIMER (VISUAL ONLY) ---
+    function updateTimerVisual() {
+        if (!state.isPlaying) return;
+        if (showLiveTimer) {
+            const elapsed = (performance.now() - state.startTime) / 1000;
+            els.liveTimer.textContent = elapsed.toFixed(1) + 's';
+            els.liveTimer.classList.remove('dimmed');
+        } else {
+            els.liveTimer.textContent = 'Timer off';
+            els.liveTimer.classList.add('dimmed');
+        }
+        liveTimerRaf = requestAnimationFrame(updateTimerVisual);
+    }
+
+    function stopLiveTimer() {
+        if (liveTimerRaf) {
+            cancelAnimationFrame(liveTimerRaf);
+            liveTimerRaf = null;
+        }
+    }
+
+    els.liveTimer.addEventListener('click', () => {
+        showLiveTimer = !showLiveTimer;
+        safeSet('mm_show_timer', showLiveTimer ? '1' : '0');
+    });
+
+    // --- EXPONENT & SCIENTIFIC INPUT CONTROLS ---
+    function pulseExpCluster() {
+        els.expCluster.classList.remove('exp-pulse');
+        void els.expCluster.offsetWidth;
+        els.expCluster.classList.add('exp-pulse');
+        clearTimeout(pulseExpCluster._t);
+        pulseExpCluster._t = setTimeout(() => els.expCluster.classList.remove('exp-pulse'), 140);
+    }
+
+    function adjustExponent(delta) {
+        const current = parseInt(els.ansExp.value, 10) || 0;
+        const next = Math.max(-99, Math.min(99, current + delta));
+        els.ansExp.value = String(next);
+        pulseExpCluster();
+        updateSciPreview();
+    }
+
+    function setExponent(val) {
+        const next = Math.max(-99, Math.min(99, val));
+        els.ansExp.value = String(next);
+        pulseExpCluster();
+        updateSciPreview();
+    }
+
+    function updateSciPreview() {
+        const rawBase = els.ansBase.value.trim();
+        const expVal = parseInt(els.ansExp.value, 10) || 0;
+        const baseNum = parseFloat(rawBase);
+
+        els.expCluster.classList.toggle('exp-active', expVal !== 0);
+        els.resetExpBtn.classList.toggle('hidden', expVal === 0);
+
+        if (rawBase !== '' && !isNaN(baseNum) && expVal !== 0) {
+            const combined = Number(`${baseNum}e${expVal}`);
+            let formatted;
+            if (!isFinite(combined)) {
+                formatted = 'Overflow';
+            } else if (combined === 0) {
+                formatted = '0';
+            } else if (Math.abs(combined) >= 1e-6 && Math.abs(combined) < 1e12) {
+                formatted = combined.toLocaleString('en-US', { maximumFractionDigits: 10 });
+            } else {
+                formatted = combined.toExponential(4);
+            }
+            els.valuePreview.textContent = `= ${formatted}`;
+            els.valuePreview.classList.remove('hidden');
+            els.kbdHints.classList.add('hidden');
+        } else {
+            els.valuePreview.classList.add('hidden');
+            els.kbdHints.classList.remove('hidden');
+        }
+    }
+
+    function bindNoBlurAction(btn, action) {
+        let touchHandled = false;
+        btn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            touchHandled = true;
+            action();
+        }, { passive: false });
+        btn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            if (touchHandled) {
+                touchHandled = false;
+                return;
+            }
+            action();
+        });
+    }
+
+    bindNoBlurAction(els.expIncBtn, () => adjustExponent(1));
+    bindNoBlurAction(els.expDecBtn, () => adjustExponent(-1));
+    bindNoBlurAction(els.resetExpBtn, () => setExponent(0));
+
+    els.ansBase.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+            e.preventDefault();
+            adjustExponent(1);
+        } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+            e.preventDefault();
+            adjustExponent(-1);
+        } else if (e.key === 'e' || e.key === 'E') {
+            e.preventDefault();
+            els.ansExp.focus({ preventScroll: true });
+            els.ansExp.select();
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            submitAnswer();
+        }
+    });
+
+    els.ansBase.addEventListener('input', function() {
+        let val = this.value;
+        const sciMatch = val.match(/^(-?\d*\.?\d+)[eE](-?\d+)$/);
+        if (sciMatch) {
+            this.value = sciMatch[1];
+            setExponent(parseInt(sciMatch[2], 10) || 0);
+            return;
+        }
+        val = val.replace(/[^0-9.-]/g, '');
+        if (val.indexOf('-') > 0) {
+            val = val.charAt(0) + val.slice(1).replace(/-/g, '');
+        }
+        const parts = val.split('.');
+        if (parts.length > 2) {
+            val = parts[0] + '.' + parts.slice(1).join('');
+        }
+        this.value = val;
+        updateSciPreview();
+    });
+
+    els.ansExp.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+            e.preventDefault();
+            adjustExponent(1);
+        } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+            e.preventDefault();
+            adjustExponent(-1);
+        } else if (e.key === 'e' || e.key === 'E') {
+            e.preventDefault();
+            els.ansBase.focus({ preventScroll: true });
+            const len = els.ansBase.value.length;
+            els.ansBase.setSelectionRange(len, len);
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            submitAnswer();
+        } else if (e.key === 'Backspace' && els.ansExp.value === '') {
+            e.preventDefault();
+            els.ansBase.focus({ preventScroll: true });
+        } else if (e.key === 'ArrowLeft' && els.ansExp.selectionStart === 0 && els.ansExp.selectionEnd === 0) {
+            e.preventDefault();
+            els.ansBase.focus({ preventScroll: true });
+        }
+    });
+
+    els.ansExp.addEventListener('input', function() {
+        let val = this.value.replace(/[^0-9-]/g, '');
+        if (val.indexOf('-') > 0) {
+            val = val.charAt(0) + val.slice(1).replace(/-/g, '');
+        }
+        if (val.length > 3 && !val.startsWith('-')) val = val.slice(0, 2);
+        if (val.length > 3 && val.startsWith('-')) val = val.slice(0, 3);
+        this.value = val;
+        updateSciPreview();
+    });
+
+    els.ansExp.addEventListener('blur', function() {
+        if (this.value === '' || this.value === '-') {
+            this.value = '0';
+            updateSciPreview();
+        }
+    });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.altKey && (e.key === 'r' || e.key === 'R') && state.isPlaying) {
+            e.preventDefault();
+            startGame();
+        }
+    });
+
+    // --- FIT QUESTION TEXT SAFELY ---
+    function fitQuestionText() {
+        const q = els.qText;
+        q.classList.remove('wrapped');
+        const isMobile = window.innerWidth <= 600;
+        const startSize = isMobile ? 1.6 : 1.85;
+        const minSize = isMobile ? 0.95 : 1.0;
+
+        let currentSize = startSize;
+        q.style.fontSize = currentSize + 'rem';
+
+        while (q.scrollWidth > q.clientWidth + 1 && currentSize > minSize) {
+            currentSize = Math.max(minSize, +(currentSize - 0.06).toFixed(2));
+            q.style.fontSize = currentSize + 'rem';
+        }
+
+        if (q.scrollWidth > q.clientWidth + 1) {
+            q.classList.add('wrapped');
+        }
+    }
+
+    window.addEventListener('resize', () => {
+        if (state.isPlaying) fitQuestionText();
+    });
+
+    // --- GAME FLOW ---
+    function startGame() {
+        stopLiveTimer();
+        state.transcriptLogs = [];
+        state.totalQs = Math.max(1, parseInt(els.numQuestions.value, 10) || 10);
+        state.sigFigs = Math.max(1, parseInt(els.sigFigs.value, 10) || 2);
+        state.ops = Math.max(1, parseInt(els.numOps.value, 10) || 1);
+
+        safeSet('mm_qs', state.totalQs);
+        safeSet('mm_sf', state.sigFigs);
+        safeSet('mm_ops', state.ops);
+
+        state.halfLife = 20.0 + ((state.ops - 1) * 10.0);
+        if (state.sigFigs == 1) {
+            state.halfLife /= 2.0;
+        }
+        state.targetTime = state.halfLife / 6.0;
+        state.k = Math.log((1.0 / TARGET_SCORE) - 1.0) / (state.targetTime - state.halfLife);
+
+        state.currentQ = 1;
+        state.totalRaw = 0;
+        state.totalAdj = 0;
+
+        const totalOpsInRun = state.totalQs * state.ops;
+        state.maxPerOp = Math.ceil(totalOpsInRun * 0.20);
+        state.opCounts = { '+': 0, '-': 0, '*': 0, '/': 0, 'square': 0, 'sqrt': 0 };
+        state.isPlaying = true;
+
+        els.shell.classList.add('focus-mode');
+        els.shell.classList.toggle('wide-ops', state.ops >= 4);
+        els.modeBadge.textContent = `${state.ops} Op${state.ops > 1 ? 's' : ''} \u00B7 ${state.sigFigs} SF`;
+        els.modeBadge.classList.remove('hidden');
+
+        els.setup.classList.add('hidden');
+        els.result.classList.add('hidden');
+        els.logPanel.classList.add('hidden');
+        els.transcriptTools.classList.add('hidden');
+        els.leaderboardSection.classList.add('hidden');
+        els.logs.innerHTML = '';
+        els.game.classList.remove('hidden');
+
+        window.scrollTo(0, 0);
+        nextQuestion();
+        updateTimerVisual();
+    }
+
+    function returnToSetup() {
+        stopLiveTimer();
+        state.isPlaying = false;
+        els.shell.classList.remove('focus-mode', 'wide-ops');
+        els.modeBadge.classList.add('hidden');
+        els.game.classList.add('hidden');
+        els.result.classList.add('hidden');
+        els.logPanel.classList.add('hidden');
+        els.logs.innerHTML = '';
+        els.setup.classList.remove('hidden');
+        els.leaderboardSection.classList.remove('hidden');
+        updateSetupPreview(true);
+    }
+
+    function nextQuestion() {
+        if (state.currentQ > state.totalQs) {
+            endGame();
+            return;
+        }
+
+        els.progress.textContent = `Q ${state.currentQ} / ${state.totalQs}`;
+        els.progressFill.style.width = `${((state.currentQ - 1) / state.totalQs) * 100}%`;
+
+        const ALL_OPS = ['+', '-', '*', '/', 'square', 'sqrt'];
+        let allowedOps = ALL_OPS.filter(op => state.opCounts[op] < state.maxPerOp);
+        if (allowedOps.length === 0) allowedOps = ALL_OPS;
+
+        let expr;
+        let attempts = 0;
+
+        while (true) {
+            expr = generateExpression(state.ops, state.sigFigs, allowedOps);
+
+            let isValid = true;
+            for (const op of ALL_OPS) {
+                if ((state.opCounts[op] || 0) + (expr.counts[op] || 0) > state.maxPerOp) {
+                    isValid = false;
+                    break;
+                }
+            }
+
+            attempts++;
+            if (isValid || attempts > 50) break;
+        }
+
+        for (const op of ALL_OPS) {
+            state.opCounts[op] = (state.opCounts[op] || 0) + (expr.counts[op] || 0);
+        }
+
+        state.currentAns = expr.val;
+        state.currentExprStr = stripOuterParens(expr.str);
+
+        els.qText.innerHTML = `${colorizeParens(state.currentExprStr)} =`;
+        fitQuestionText();
+
+        els.ansBase.value = '';
+        els.ansExp.value = '0';
+        updateSciPreview();
+        els.ansBase.focus({ preventScroll: true });
+        keepHeaderVisibleOnMobile();
+        state.startTime = performance.now();
+    }
+
+    function submitAnswer() {
+        if (!state.isPlaying || !els.ansBase.value) return;
+        const base = parseFloat(els.ansBase.value);
+        if (isNaN(base)) return;
+
+        const exp = parseInt(els.ansExp.value, 10) || 0;
+        const userAns = Number(`${base}e${exp}`);
+
+        const timeTaken = (performance.now() - state.startTime) / 1000;
+        const rawScore = calculateRawScore(state.currentAns, userAns);
+
+        const s1 = 1.0 / (1.0 + Math.exp(state.k * (1.0 - state.halfLife)));
+        const offset = 1.0 - s1;
+
+        const baseDecay = 1.0 / (1.0 + Math.exp(state.k * (timeTaken - state.halfLife)));
+        const decayFactor = Math.min(1.0, baseDecay + offset);
+
+        const adjScore = rawScore * decayFactor;
+
+        state.totalRaw += rawScore;
+        state.totalAdj += adjScore;
+
+        logResult(state.currentQ, state.currentExprStr, state.currentAns, userAns, timeTaken, decayFactor, rawScore, adjScore);
+        state.currentQ++;
+        nextQuestion();
+    }
+
+    function formatNumber(num) {
+        if (isNaN(num)) return num;
+        return Number(num.toPrecision(state.sigFigs + 2)).toLocaleString('en-US', { maximumFractionDigits: 8 });
+    }
+
+    function logResult(qNum, exprStr, actual, user, time, multiplier, raw, adj) {
+        els.logPanel.classList.remove('hidden');
+
+        const plainExpr = exprStr
+            .replace(/<sup>2<\/sup>/g, '^2')
+            .replace(/&radic;/g, '\u221A')
+            .replace(/<[^>]*>/g, '');
+
+        const tier = getTierInfo(adj);
+        const rawColor = getScoreGradientColor(raw);
+        const adjColor = getScoreGradientColor(adj);
+
+        const div = document.createElement('div');
+        div.className = 'log-entry';
+        div.innerHTML = `
+            <div class="log-tier-strip ${tier.cls}">
+                <span class="log-tier-label">${tier.label}</span>
+            </div>
+            <div class="log-body">
+                <div class="log-left">
+                    <div class="log-expr"><span class="log-eq"><strong>Q${qNum}:</strong> ${colorizeParens(exprStr)}</span><span class="log-eq-ans"> = <span class="log-ans-pill">${formatNumber(actual)}</span></span></div>
+                    <div class="log-meta-wrap">
+                        <div class="log-meta-inner">
+                            <div class="log-meta">
+                                <span>Your answer: <strong>${user}</strong></span>
+                                <span>Time: <strong>${time.toFixed(1)}s</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="log-score-pill">
+                    <span class="log-score-val score-raw" data-score="${raw.toFixed(3)}" style="color: ${rawColor};">${raw.toFixed(1)}%</span>
+                    <span class="log-arrow">&rarr;</span>
+                    <span class="log-score-val score-adj" data-score="${adj.toFixed(3)}" style="color: ${adjColor};">${adj.toFixed(1)}%</span>
+                </div>
+            </div>
+        `;
+        els.logs.prepend(div);
+
+        state.transcriptLogs.push(`Q${qNum}: ${plainExpr} = ${formatNumber(actual)} (Your Answer: ${user}) | Time: ${time.toFixed(1)}s | Score: ${raw.toFixed(2)}% / ${adj.toFixed(2)}%`);
+    }
+
+    function buildTranscriptText() {
+        let text = `==================================================\n`;
+        text += `MentalMac - Run Transcript\n`;
+        text += `==================================================\n`;
+        text += `Questions: ${state.totalQs}\n`;
+        text += `Sig Figs: ${state.sigFigs}\n`;
+        text += `Operations per Question: ${state.ops}\n\n`;
+        text += `Average Raw Score: ${state.finalRawAvg.toFixed(2)}%\n`;
+        text += `Time-Adjusted Score: ${state.finalAdjAvg.toFixed(2)}%\n`;
+        text += `Final Score: ${state.finalFinal.toFixed(2)}%\n`;
+        text += `==================================================\n\n`;
+
+        state.transcriptLogs.slice().reverse().forEach(entry => {
+            text += entry + `\n`;
+        });
+        return text;
+    }
+
+    function downloadTranscript() {
+        const text = buildTranscriptText();
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mentalMac_${state.ops}op_${state.totalQs}Q_${state.sigFigs}SF_${state.finalFinal.toFixed(2)}%.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function legacyCopyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try {
+            ok = document.execCommand('copy');
+        } catch (e) {
+            ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+    }
+
+    function copyTranscript() {
+        const text = buildTranscriptText();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)
+                .then(() => showToast('Transcript copied!'))
+                .catch(() => {
+                    if (legacyCopyText(text)) showToast('Transcript copied!');
+                    else showToast('Copy blocked by embed — use Download .txt');
+                });
+        } else {
+            if (legacyCopyText(text)) showToast('Transcript copied!');
+            else showToast('Copy unavailable — use Download .txt');
+        }
+    }
+
+    function endGame() {
+        stopLiveTimer();
+        state.isPlaying = false;
+        els.progressFill.style.width = '100%';
+        els.shell.classList.remove('focus-mode', 'wide-ops');
+        els.game.classList.add('hidden');
+        els.result.classList.remove('hidden');
+        els.leaderboardSection.classList.remove('hidden');
+        els.transcriptTools.classList.remove('hidden');
+
+        state.finalRawAvg = state.totalRaw / state.totalQs;
+        state.finalAdjAvg = state.totalAdj / state.totalQs;
+        state.finalFinal = state.finalAdjAvg + getQuestionBonus(state.totalQs, state.finalAdjAvg) + getSfBonus(state.sigFigs);
+
+        const colorScore = state.finalAdjAvg + Math.min(0, getQuestionBonus(state.totalQs, state.finalAdjAvg)) + Math.min(0, getSfBonus(state.sigFigs));
+
+        let effectivePaceStr = "N/A";
+        let effectiveErrorStr = "N/A";
+
+        if (state.finalRawAvg > 0) {
+            const s = state.finalAdjAvg / state.finalRawAvg;
+            const s1 = 1.0 / (1.0 + Math.exp(state.k * (1.0 - state.halfLife)));
+            const offset = 1.0 - s1;
+            const sSig = s - offset;
+
+            if (s >= 0.9999 || sSig >= 0.9999) {
+                effectivePaceStr = "~1.0s/Q";
+            } else if (sSig <= 0.0001) {
+                effectivePaceStr = "Timeout";
+            } else {
+                const calcTime = (Math.log((1.0 / sSig) - 1.0) / state.k) + state.halfLife;
+                effectivePaceStr = Math.max(1.0, calcTime).toFixed(2) + "s/Q";
+            }
+
+            if (state.finalRawAvg >= 99.99) {
+                effectiveErrorStr = "~0.00%";
+            } else {
+                const k_raw = Math.LN2 / 0.10;
+                const errDecimal = -Math.log(state.finalRawAvg / 100.0) / k_raw;
+                effectiveErrorStr = (errDecimal * 100).toFixed(2) + "%";
+            }
+        }
+
+        let qTooltip = 'Baseline (1x)';
+        let qClass = '';
+        if (state.totalQs > 10) {
+            const mult = 1 + (state.totalQs - 10) * 0.0025;
+            qTooltip = `Bonus: ${parseFloat(mult.toFixed(4))}x`;
+            qClass = 'mod-pos';
+        } else if (state.totalQs < 10) {
+            const qPen = getQuestionBonus(state.totalQs, state.finalAdjAvg);
+            qTooltip = `Penalty: ${qPen.toFixed(1)}%`;
+            qClass = 'mod-neg';
+        }
+
+        const sfBonus = getSfBonus(state.sigFigs);
+        let sfTooltip = 'Baseline (+0%)';
+        let sfClass = '';
+        if (sfBonus > 0) {
+            sfTooltip = `Bonus: +${sfBonus}%`;
+            sfClass = 'mod-pos';
+        } else if (sfBonus < 0) {
+            sfTooltip = `Penalty: ${sfBonus}% (2x time penalty)`;
+            sfClass = 'mod-neg';
+        }
+
+        const opsTooltip = `Half-life: ${state.halfLife.toFixed(1)}s | 95% target: ${state.targetTime.toFixed(1)}s`;
+
+        document.getElementById('final-raw').textContent = state.finalRawAvg.toFixed(2);
+        document.getElementById('final-error').textContent = effectiveErrorStr;
+        document.getElementById('final-adj').textContent = state.finalAdjAvg.toFixed(2);
+        document.getElementById('final-pace').textContent = effectivePaceStr;
+        document.getElementById('final-final').textContent = state.finalFinal.toFixed(2);
+
+const rawWrap = document.getElementById('final-raw').parentElement;
+rawWrap.classList.add('log-score-val');
+rawWrap.dataset.score = state.finalRawAvg;
+rawWrap.style.color = getScoreGradientColor(state.finalRawAvg);
+
+const adjWrap = document.getElementById('final-adj').parentElement;
+adjWrap.classList.add('log-score-val');
+adjWrap.dataset.score = state.finalAdjAvg;
+adjWrap.style.color = getScoreGradientColor(state.finalAdjAvg);
+
+        const heroWrap = document.getElementById('final-final-wrap');
+        heroWrap.className = `result-hero-score ${getTierInfo(colorScore).cls}`;
+
+        document.getElementById('final-mods').innerHTML =
+            `<span class="mod-badge ${qClass}" tabindex="0" data-tooltip="${escapeHtml(qTooltip)}" title="${escapeHtml(qTooltip)}">${state.totalQs} Qs</span>` +
+            `<span class="mod-badge ${sfClass}" tabindex="0" data-tooltip="${escapeHtml(sfTooltip)}" title="${escapeHtml(sfTooltip)}">${state.sigFigs} SF</span>` +
+            `<span class="mod-badge" tabindex="0" data-tooltip="${escapeHtml(opsTooltip)}" title="${escapeHtml(opsTooltip)}">${state.ops} Op${state.ops > 1 ? 's' : ''}</span>`;
+
+        els.submitBox.classList.remove('hidden');
+        els.sendScoreBtn.disabled = false;
+        els.sendScoreBtn.textContent = "Submit";
+        els.playerName.value = safeGet('mm_player_name', '');
+
+        currentOpTab = state.ops;
+        gView = null;
+        expandedRowKey = null;
+        fetchLeaderboard();
+    }
+
+    // --- LEADERBOARD ---
+    function fetchLeaderboard() {
+        isLeaderboardLoading = true;
+        fetch(SCRIPT_URL)
+            .then(res => res.json())
+            .then(data => {
+                isLeaderboardLoading = false;
+                if (data.status === "success") {
+                    globalLeaderboardData = data.leaderboard;
+                    renderTabs();
+                    if (els.graphModal.style.display === 'flex') {
+                        drawGraph();
+                    }
+                }
+            })
+            .catch(() => {
+                isLeaderboardLoading = false;
+                els.leaderboardBody.innerHTML = `<tr><td colspan="7" style="padding:18px; color:var(--danger);">Error loading leaderboard.</td></tr>`;
+                if (els.graphModal.style.display === 'flex') {
+                    drawGraph();
+                }
+            });
+    }
+
+    window.switchTab = function(op) {
+        currentOpTab = op;
+        gView = null;
+        expandedRowKey = null;
+        renderTabs();
+    };
+
+    function renderTabs() {
+        const availableOps = Object.keys(globalLeaderboardData).map(Number);
+
+        if (availableOps.length === 0 && !currentOpTab) {
+            els.tabContainer.innerHTML = '';
+            els.leaderboardBody.innerHTML = `<tr><td colspan="7" style="padding:18px; color:var(--text-muted);">No scores yet. Be the first!</td></tr>`;
+            return;
+        }
+
+        const displayOps = Array.from(new Set([...availableOps, currentOpTab])).sort((a, b) => a - b);
+
+        els.tabContainer.innerHTML = displayOps.map(op =>
+            `<button class="tab-btn ${op === currentOpTab ? 'active' : ''}" onclick="switchTab(${op})">${op} Op${op > 1 ? 's' : ''}</button>`
+        ).join('');
+
+        renderTable(currentOpTab);
+    }
+
+    function renderTable(op) {
+        const allScores = globalLeaderboardData[op] || [];
+        const query = els.lbSearch.value.trim().toLowerCase();
+
+        if (allScores.length === 0) {
+            els.leaderboardBody.innerHTML = `<tr><td colspan="7" style="padding:18px; color:var(--text-muted);">No scores yet for ${op} Op${op > 1 ? 's' : ''}. Be the first!</td></tr>`;
+            return;
+        }
+
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const rows = [];
+
+        allScores.forEach((entry, index) => {
+            const nameStr = entry.name || 'Anonymous';
+            if (query && !nameStr.toLowerCase().includes(query)) return;
+
+            const qBonus = getQuestionBonus(entry.qs, entry.adjScore);
+            const sfBonus = getSfBonus(entry.sigFigs);
+            const rankScore = entry.adjScore + qBonus + sfBonus;
+            const colorScore = entry.adjScore + Math.min(0, qBonus) + Math.min(0, sfBonus);
+
+            let rowBgColor = '';
+            if (colorScore >= 98) {
+                rowBgColor = isDark ? 'rgba(239, 68, 68, 0.2)' : 'rgba(212, 57, 43, 0.14)';
+            } else if (colorScore >= 95) {
+                rowBgColor = isDark ? 'rgba(168, 85, 247, 0.2)' : 'rgba(133, 50, 168, 0.14)';
+            } else if (colorScore >= 90) {
+                rowBgColor = isDark ? 'rgba(59, 130, 246, 0.2)' : 'rgba(49, 105, 245, 0.14)';
+            } else if (colorScore >= 70) {
+                rowBgColor = isDark ? 'rgba(34, 197, 94, 0.16)' : 'rgba(49, 154, 70, 0.11)';
+            }
+
+            let a = 20.0 + (op - 1) * 10.0;
+            if (entry.sigFigs === 1) a /= 2.0;
+            const targetTime = a / 6.0;
+            const k_val = Math.log((1.0 / TARGET_SCORE) - 1.0) / (targetTime - a);
+            const s1 = 1.0 / (1.0 + Math.exp(k_val * (1.0 - a)));
+            const offset = 1.0 - s1;
+
+            let avgTimeStr = "N/A";
+            let effErrorStr = "N/A";
+
+            if (entry.rawScore > 0) {
+                const s = entry.adjScore / entry.rawScore;
+                const sSig = s - offset;
+
+                if (s >= 0.9999 || sSig >= 0.9999) {
+                    avgTimeStr = "~1.0s";
+                } else if (sSig <= 0.0001) {
+                    avgTimeStr = "Timeout";
+                } else {
+                    const calcTime = (Math.log((1.0 / sSig) - 1.0) / k_val) + a;
+                    avgTimeStr = Math.max(1.0, calcTime).toFixed(2) + "s";
+                }
+
+                if (entry.rawScore >= 99.99) {
+                    effErrorStr = "~0.00%";
+                } else {
+                    const k_raw = Math.LN2 / 0.10;
+                    const errDecimal = -Math.log(entry.rawScore / 100.0) / k_raw;
+                    effErrorStr = (errDecimal * 100).toFixed(2) + "%";
+                }
+            }
+
+            const rankClass = index === 0 ? 'rank-1' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : '';
+            const rowKey = `${op}_${index}`;
+            const isExpanded = expandedRowKey === rowKey;
+
+            rows.push(`
+                <tr class="lb-row" data-key="${rowKey}" style="background-color: ${rowBgColor};">
+                    <td><span class="rank-badge ${rankClass}">${index + 1}</span></td>
+                    <td class="col-name">
+                        ${escapeHtml(nameStr)}
+                        <span class="mobile-meta">${entry.qs}Q &middot; ${entry.sigFigs}SF</span>
+                    </td>
+                    <td class="col-qs">${entry.qs}</td>
+                    <td class="col-sf">${entry.sigFigs}</td>
+                    <td title="Effective Error: ${effErrorStr}"><span class="dotted-val">${entry.rawScore.toFixed(2)}%</span></td>
+                    <td title="Effective Pace: ${avgTimeStr}/Q"><span class="dotted-val">${entry.adjScore.toFixed(2)}%</span></td>
+                    <td><strong>${rankScore.toFixed(2)}%</strong></td>
+                </tr>
+            `);
+
+            if (isExpanded) {
+                let qDetail = `${entry.qs} Qs`;
+                if (entry.qs > 10) {
+                    const mult = parseFloat((1 + (entry.qs - 10) * 0.0025).toFixed(4));
+                    qDetail += ` (<span class="lb-bonus-pos">${mult}x</span>)`;
+                } else if (entry.qs < 10) {
+                    qDetail += ` (<span class="lb-bonus-neg">${qBonus.toFixed(1)}%</span>)`;
+                }
+
+                let sfDetail = `${entry.sigFigs} SF`;
+                if (sfBonus > 0) {
+                    sfDetail += ` (<span class="lb-bonus-pos">+${sfBonus}%</span>)`;
+                } else if (sfBonus < 0) {
+                    sfDetail += ` (<span class="lb-bonus-neg">${sfBonus}%</span>)`;
+                }
+
+                rows.push(`
+                    <tr class="lb-detail-row">
+                        <td colspan="7">
+                            <strong>${escapeHtml(nameStr)}</strong> &middot;
+                            ${qDetail} &middot; ${sfDetail} &middot;
+                            Eff. Error: <strong>${effErrorStr}</strong> &middot;
+                            Eff. Pace: <strong>${avgTimeStr}/Q</strong>
+                        </td>
+                    </tr>
+                `);
+            }
+        });
+
+        if (rows.length === 0) {
+            els.leaderboardBody.innerHTML = `<tr><td colspan="7" style="padding:18px; color:var(--text-muted);">No matching players.</td></tr>`;
+        } else {
+            els.leaderboardBody.innerHTML = rows.join('');
+        }
+    }
+
+    els.leaderboardBody.addEventListener('click', (e) => {
+        const row = e.target.closest('tr.lb-row');
+        if (!row) return;
+        const key = row.dataset.key;
+        expandedRowKey = expandedRowKey === key ? null : key;
+        renderTable(currentOpTab);
+    });
+
+    els.lbSearch.addEventListener('input', () => renderTable(currentOpTab));
+
+    function submitScore() {
+        const name = els.playerName.value.trim() || "Anonymous";
+        if (els.playerName.value.trim()) {
+            safeSet('mm_player_name', els.playerName.value.trim());
+        }
+        els.sendScoreBtn.disabled = true;
+        els.sendScoreBtn.textContent = "Submitting...";
+
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                name: name,
+                rawScore: state.finalRawAvg,
+                adjScore: state.finalAdjAvg,
+                ops: state.ops,
+                qs: state.totalQs,
+                sigFigs: state.sigFigs
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                els.submitBox.classList.add('hidden');
+                showToast('Score submitted!');
+                fetchLeaderboard();
+            } else {
+                throw new Error('Bad response');
+            }
+        })
+        .catch(() => {
+            showToast("Failed to submit score. Try again.");
+            els.sendScoreBtn.disabled = false;
+            els.sendScoreBtn.textContent = "Submit";
+        });
+    }
+
+    // --- INTERACTIVE HIDPI GRAPH ---
+    function getLogicalCanvasCoords(clientX, clientY) {
+        const rect = els.canvas.getBoundingClientRect();
+        return {
+            x: (clientX - rect.left) * (GRAPH_W / rect.width),
+            y: (clientY - rect.top) * (GRAPH_H / rect.height)
+        };
+    }
+
+    function showTooltipForPoint(hoveredPoint, clientX, clientY) {
+        const k = Math.LN2 / 0.10;
+        const effErrorDecimal = -Math.log(hoveredPoint.rawScore / 100.0) / k;
+        const effErrorPercent = effErrorDecimal * 100.0;
+
+        let html = `<strong>${escapeHtml(hoveredPoint.name)}</strong><br>
+                    Raw: ${hoveredPoint.rawScore.toFixed(2)}% <span class="err">(${effErrorPercent.toFixed(2)}% err)</span><br>
+                    Pace: ${hoveredPoint.x.toFixed(2)}s/Q<br>
+                    <b>Adj: ${hoveredPoint.adjScore.toFixed(2)}%</b>`;
+
+        if (Math.abs(hoveredPoint.finalScore - hoveredPoint.adjScore) > 0.005) {
+            let reasons = [];
+            if (hoveredPoint.qs !== 10) reasons.push(`${hoveredPoint.qs}Qs`);
+            if (hoveredPoint.sigFigs !== 2) reasons.push(`${hoveredPoint.sigFigs} SF`);
+            let reasonStr = reasons.length > 0 ? ` (${reasons.join(', ')})` : '';
+            const bonusColor = hoveredPoint.finalScore - hoveredPoint.adjScore > 0 ? '#2563eb' : '#dc2626';
+            html += `<br><span style="color: ${bonusColor}; font-weight: bold;">Final: ${hoveredPoint.finalScore.toFixed(2)}%${reasonStr}</span>`;
+        }
+
+        els.tooltip.innerHTML = html;
+        els.tooltip.style.display = 'block';
+
+        const tipW = els.tooltip.offsetWidth || 180;
+        const tipH = els.tooltip.offsetHeight || 90;
+        let left = clientX + 14;
+        let top = clientY + 14;
+        if (left + tipW > window.innerWidth - 10) left = clientX - tipW - 14;
+        if (top + tipH > window.innerHeight - 10) top = clientY - tipH - 14;
+        els.tooltip.style.left = Math.max(8, left) + 'px';
+        els.tooltip.style.top = Math.max(8, top) + 'px';
+    }
+
+    function zoomGraphAt(factor, focalX, focalY) {
+        if (!gView) return;
+        const marginLeft = 46, marginRight = 136, marginTop = 36, marginBottom = 34;
+        const graphWidth = GRAPH_W - marginLeft - marginRight;
+        const graphHeight = GRAPH_H - marginTop - marginBottom;
+
+        const xRatio = Math.max(0, Math.min(1, (focalX - marginLeft) / graphWidth));
+        const yRatio = Math.max(0, Math.min(1, 1 - ((focalY - marginTop) / graphHeight)));
+
+        const graphX = gView.xMin + xRatio * (gView.xMax - gView.xMin);
+        const graphY = gView.yMin + yRatio * (gView.yMax - gView.yMin);
+
+        const xRange = (gView.xMax - gView.xMin) * factor;
+        const yRange = (gView.yMax - gView.yMin) * factor;
+
+        if (xRange < 0.2 || yRange < 0.2) return;
+
+        gView.xMin = graphX - (xRatio * xRange);
+        gView.xMax = gView.xMin + xRange;
+        gView.yMin = graphY - (yRatio * yRange);
+        gView.yMax = gView.yMin + yRange;
+        drawGraph();
+    }
+
+    els.canvas.addEventListener('mousedown', (e) => {
+        isDraggingGraph = true;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        els.canvas.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mouseup', () => {
+        isDraggingGraph = false;
+        els.canvas.style.cursor = 'default';
+    });
+
+    els.canvas.addEventListener('mousemove', (e) => {
+        if (isDraggingGraph && gView) {
+            const rect = els.canvas.getBoundingClientRect();
+            const dx = (e.clientX - lastPointerX) * (GRAPH_W / rect.width);
+            const dy = (e.clientY - lastPointerY) * (GRAPH_H / rect.height);
+            lastPointerX = e.clientX;
+            lastPointerY = e.clientY;
+
+            const graphWidth = GRAPH_W - 46 - 136;
+            const graphHeight = GRAPH_H - 36 - 34;
+
+            gView.xMin -= dx * ((gView.xMax - gView.xMin) / graphWidth);
+            gView.xMax -= dx * ((gView.xMax - gView.xMin) / graphWidth);
+            gView.yMin += dy * ((gView.yMax - gView.yMin) / graphHeight);
+            gView.yMax += dy * ((gView.yMax - gView.yMin) / graphHeight);
+
+            drawGraph();
+            els.tooltip.style.display = 'none';
+            return;
+        }
+
+        const pos = getLogicalCanvasCoords(e.clientX, e.clientY);
+        let hoveredPoint = null;
+        for (let p of renderedPoints) {
+            if (Math.hypot(pos.x - p.px, pos.y - p.py) < 9) {
+                hoveredPoint = p;
+                break;
+            }
+        }
+
+        if (hoveredPoint) {
+            els.canvas.style.cursor = 'pointer';
+            showTooltipForPoint(hoveredPoint, e.clientX, e.clientY);
+        } else {
+            els.canvas.style.cursor = 'grab';
+            els.tooltip.style.display = 'none';
+        }
+    });
+
+    els.canvas.addEventListener('mouseout', () => {
+        els.tooltip.style.display = 'none';
+    });
+
+    els.canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const pos = getLogicalCanvasCoords(e.clientX, e.clientY);
+        if (pos.x < 46 || pos.x > GRAPH_W - 136 || pos.y < 36 || pos.y > GRAPH_H - 34) return;
+        zoomGraphAt(e.deltaY > 0 ? 1.12 : 0.88, pos.x, pos.y);
+    }, { passive: false });
+
+    els.canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+            isDraggingGraph = true;
+            activePinchDist = null;
+            lastPointerX = pointerDownX = e.touches[0].clientX;
+            lastPointerY = pointerDownY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+            isDraggingGraph = false;
+            activePinchDist = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+            );
+        }
+    }, { passive: true });
+
+    els.canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && isDraggingGraph && gView) {
+            const rect = els.canvas.getBoundingClientRect();
+            const dx = (e.touches[0].clientX - lastPointerX) * (GRAPH_W / rect.width);
+            const dy = (e.touches[0].clientY - lastPointerY) * (GRAPH_H / rect.height);
+            lastPointerX = e.touches[0].clientX;
+            lastPointerY = e.touches[0].clientY;
+
+            const graphWidth = GRAPH_W - 46 - 136;
+            const graphHeight = GRAPH_H - 36 - 34;
+
+            gView.xMin -= dx * ((gView.xMax - gView.xMin) / graphWidth);
+            gView.xMax -= dx * ((gView.xMax - gView.xMin) / graphWidth);
+            gView.yMin += dy * ((gView.yMax - gView.yMin) / graphHeight);
+            gView.yMax += dy * ((gView.yMax - gView.yMin) / graphHeight);
+
+            drawGraph();
+            els.tooltip.style.display = 'none';
+        } else if (e.touches.length === 2 && activePinchDist) {
+            const dist = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+            );
+            const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+            const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+            const pos = getLogicalCanvasCoords(midX, midY);
+            const factor = activePinchDist / dist;
+            activePinchDist = dist;
+            zoomGraphAt(factor, pos.x, pos.y);
+        }
+    }, { passive: false });
+
+    els.canvas.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length === 1 && isDraggingGraph) {
+            const t = e.changedTouches[0];
+            if (Math.hypot(t.clientX - pointerDownX, t.clientY - pointerDownY) < 8) {
+                const pos = getLogicalCanvasCoords(t.clientX, t.clientY);
+                let hit = null;
+                for (let p of renderedPoints) {
+                    if (Math.hypot(pos.x - p.px, pos.y - p.py) < 15) {
+                        hit = p;
+                        break;
+                    }
+                }
+                if (hit) showTooltipForPoint(hit, t.clientX, t.clientY);
+                else els.tooltip.style.display = 'none';
+            }
+        }
+        isDraggingGraph = false;
+        activePinchDist = null;
+    });
+
+    function drawGraph() {
+        const canvas = els.canvas;
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        if (canvas.width !== GRAPH_W * dpr || canvas.height !== GRAPH_H * dpr) {
+            canvas.width = GRAPH_W * dpr;
+            canvas.height = GRAPH_H * dpr;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, GRAPH_W, GRAPH_H);
+
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const axisColor = isDark ? '#94a3b8' : '#334155';
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.2)' : 'rgba(100, 116, 139, 0.25)';
+        const textColor = isDark ? '#e2e8f0' : '#1e293b';
+        const mutedText = isDark ? '#94a3b8' : '#64748b';
+
+        if (isLeaderboardLoading) {
+            ctx.fillStyle = mutedText;
+            ctx.font = 'bold 15px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText("Loading leaderboard data...", GRAPH_W / 2, GRAPH_H / 2);
+            return;
+        }
+
+        let h = 20.0 + (currentOpTab - 1) * 10.0;
+        let targetTime = h / 6.0;
+        let k = Math.log((1.0 / TARGET_SCORE) - 1.0) / (targetTime - h);
+        let s1 = 1.0 / (1.0 + Math.exp(k * (1.0 - h)));
+        let C = 1.0 - s1;
+
+        function M(x) {
+            let val = (1.0 / (1.0 + Math.exp(k * (x - h)))) + C;
+            return Math.min(1.0, val);
+        }
+
+        let scores = globalLeaderboardData[currentOpTab] || [];
+        let minTime = Infinity, maxTime = -Infinity;
+        let minRaw = Infinity, maxRaw = -Infinity;
+        let uniqueUsers = [];
+        let userColors = {};
+        const palette = ['#e6194b', '#3cb44b', '#eab308', '#4363d8', '#f58231', '#911eb4', '#06b6d4', '#f032e6', '#84cc16', '#f472b6'];
+        let plotPoints = [];
+
+        scores.forEach(entry => {
+            let name = entry.name || "Anonymous";
+            if (!userColors[name]) {
+                userColors[name] = palette[uniqueUsers.length % palette.length];
+                uniqueUsers.push(name);
+            }
+
+            let raw = entry.rawScore;
+            let adj = entry.adjScore;
+
+            if (raw > 0) {
+                let a = 20.0 + (currentOpTab - 1) * 10.0;
+                if (entry.sigFigs === 1) a /= 2.0;
+
+                let tt = a / 6.0;
+                let entryK = Math.log((1.0 / TARGET_SCORE) - 1.0) / (tt - a);
+                let offset = 1.0 - (1.0 / (1.0 + Math.exp(entryK * (1.0 - a))));
+
+                let s = adj / raw;
+                let sSig = s - offset;
+                let calcTime = 1.0;
+
+                if (s >= 0.9999 || sSig >= 0.9999) calcTime = 1.0;
+                else if (sSig > 0.0001) calcTime = (Math.log((1.0 / sSig) - 1.0) / entryK) + a;
+                else calcTime = 999;
+
+                if (calcTime !== 999) {
+                    if (calcTime < minTime) minTime = calcTime;
+                    if (calcTime > maxTime) maxTime = calcTime;
+                    if (raw < minRaw) minRaw = raw;
+                    if (raw > maxRaw) maxRaw = raw;
+                }
+
+                let finalRankScore = entry.adjScore + getQuestionBonus(entry.qs, entry.adjScore) + getSfBonus(entry.sigFigs);
+
+                plotPoints.push({
+                    x: calcTime,
+                    y: raw,
+                    color: userColors[name],
+                    qs: entry.qs,
+                    sigFigs: entry.sigFigs,
+                    name: name,
+                    rawScore: raw,
+                    adjScore: adj,
+                    finalScore: finalRankScore
+                });
+            }
+        });
+
+        if (!gView) {
+            let padX = (maxTime === -Infinity) ? 1 : Math.min(2, Math.max(0.5, (maxTime - minTime) * 0.1));
+            let padY = (maxRaw === -Infinity) ? 1 : Math.min(5, Math.max(1, (maxRaw - minRaw) * 0.1));
+            gView = {
+                xMin: (minTime === Infinity) ? 0 : Math.max(0, minTime - padX),
+                xMax: (maxTime === -Infinity) ? (h * 0.8) : maxTime + padX,
+                yMin: (minRaw === Infinity) ? 80 : Math.max(0, minRaw - padY),
+                yMax: (maxRaw === -Infinity) ? 101 : Math.min(101, maxRaw + padY)
+            };
+        }
+
+        let absMinX = 0;
+        let absMaxX = Math.max(20, (maxTime !== -Infinity ? maxTime : 0) + 2);
+        let absMaxY = 101;
+        let absMinY = Math.max(0, (minRaw !== Infinity ? minRaw : 80) - 5);
+
+        let curW = gView.xMax - gView.xMin;
+        let curH = gView.yMax - gView.yMin;
+
+        if (curW > (absMaxX - absMinX)) { gView.xMin = absMinX; gView.xMax = absMaxX; curW = gView.xMax - gView.xMin; }
+        if (curH > (absMaxY - absMinY)) { gView.yMin = absMinY; gView.yMax = absMaxY; curH = gView.yMax - gView.yMin; }
+
+        if (gView.xMin < absMinX) { gView.xMin = absMinX; gView.xMax = absMinX + curW; }
+        if (gView.xMax > absMaxX) { gView.xMax = absMaxX; gView.xMin = absMaxX - curW; }
+        if (gView.yMax > absMaxY) { gView.yMax = absMaxY; gView.yMin = absMaxY - curH; }
+        if (gView.yMin < absMinY) { gView.yMin = absMinY; gView.yMax = absMinY + curH; }
+
+        const xMin = gView.xMin, xMax = gView.xMax;
+        const yMin = gView.yMin, yMax = gView.yMax;
+
+        const visibleTiers = [];
+        for (let S = 0; S <= 99; S++) {
+            if (S % 5 === 0 || S >= 90) visibleTiers.push(S);
+        }
+        if (yMax - yMin < 15) {
+            for (let S = 95; S <= 99; S++) visibleTiers.push(S + 0.5);
+        }
+        visibleTiers.sort((a, b) => a - b);
+
+        let xRange = xMax - xMin;
+        let xStep = 1;
+        if (xRange > 12 && xRange <= 24) xStep = 2;
+        else if (xRange > 24) xStep = 5;
+        else if (xRange < 4) xStep = 0.5;
+
+        let yStep = (yMax - yMin > 15) ? 5 : 2;
+        if (yMax - yMin < 5) yStep = 1;
+        if (yMax - yMin < 2) yStep = 0.5;
+
+        const marginLeft = 46;
+        const marginRight = 136;
+        const marginTop = 36;
+        const marginBottom = 34;
+        const graphWidth = GRAPH_W - marginLeft - marginRight;
+        const graphHeight = GRAPH_H - marginTop - marginBottom;
+
+        function getX(x) { return marginLeft + ((x - xMin) / (xMax - xMin)) * graphWidth; }
+        function getY(y) { return marginTop + graphHeight - ((y - yMin) / (yMax - yMin)) * graphHeight; }
+
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        let startX = Math.ceil(xMin / xStep) * xStep;
+        for (let x = startX; x <= xMax; x += xStep) {
+            ctx.moveTo(getX(x), getY(yMin)); ctx.lineTo(getX(x), getY(yMax));
+        }
+        let startY = Math.ceil(yMin / yStep) * yStep;
+        for (let y = startY; y <= yMax; y += yStep) {
+            ctx.moveTo(getX(xMin), getY(y)); ctx.lineTo(getX(xMax), getY(y));
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = axisColor;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(getX(xMin), getY(yMin)); ctx.lineTo(getX(xMin), getY(yMax));
+        ctx.moveTo(getX(xMin), getY(yMin)); ctx.lineTo(getX(xMax), getY(yMin));
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let x = startX; x <= xMax; x += xStep) {
+            ctx.fillText(parseFloat(x.toFixed(2)) + "s", getX(x), getY(yMin) + 7);
+        }
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let y = startY; y <= yMax; y += yStep) {
+            if (y <= 100) ctx.fillText(y + "%", getX(xMin) - (y % 1 !== 0 ? 5 : 8), getY(y));
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(marginLeft, marginTop, graphWidth, graphHeight);
+        ctx.clip();
+
+        let delayedLabels = [];
+        let capY = Math.min(100, yMax);
+        let curveStartX = Math.max(0, xMin - 1);
+        let step = Math.max(0.01, (xMax - curveStartX) / 150);
+        let curvesData = [];
+
+        visibleTiers.forEach((S, index) => {
+            let colorStr, fillStr;
+            if (S < 70) { colorStr = '#ca8a04'; fillStr = 'rgba(202, 138, 4, 0.25)'; }
+            else if (S < 90) { colorStr = '#16a34a'; fillStr = 'rgba(34, 197, 94, 0.25)'; }
+            else if (S < 95) { colorStr = '#2563eb'; fillStr = 'rgba(59, 130, 246, 0.35)'; }
+            else if (S < 98) { colorStr = '#9333ea'; fillStr = 'rgba(168, 85, 247, 0.35)'; }
+            else { colorStr = '#dc2626'; fillStr = 'rgba(220, 38, 38, 0.32)'; }
+
+            let pts = [];
+            for (let x = curveStartX; x <= xMax; x += step) {
+                let y = S / M(x);
+                if (y <= capY) {
+                    pts.push({ x, y });
+                } else {
+                    pts.push({ x, y: capY });
+                    break;
+                }
+            }
+
+            if (pts.length > 0) {
+                let lastP = pts[pts.length - 1];
+                if (lastP.y < capY && lastP.x < xMax) {
+                    pts.push({ x: xMax, y: Math.min(capY, S / M(xMax)) });
+                }
+                curvesData.push({ S, colorStr, fillStr, pts, stagger: index % 3 });
+            }
+        });
+
+        for (let i = 0; i < curvesData.length; i++) {
+            let current = curvesData[i];
+            let next = curvesData[i + 1];
+
+            ctx.beginPath();
+            ctx.moveTo(getX(current.pts[0].x), getY(current.pts[0].y));
+            for (let p of current.pts) ctx.lineTo(getX(p.x), getY(p.y));
+
+            let pLast = current.pts[current.pts.length - 1];
+            if (next) {
+                let nLast = next.pts[next.pts.length - 1];
+                if (nLast.x < pLast.x) {
+                    ctx.lineTo(getX(pLast.x), getY(capY));
+                    ctx.lineTo(getX(nLast.x), getY(capY));
+                }
+                ctx.lineTo(getX(nLast.x), getY(nLast.y));
+                for (let j = next.pts.length - 1; j >= 0; j--) {
+                    ctx.lineTo(getX(next.pts[j].x), getY(next.pts[j].y));
+                }
+            } else {
+                ctx.lineTo(getX(pLast.x), getY(capY));
+                ctx.lineTo(getX(current.pts[0].x), getY(capY));
+            }
+
+            ctx.closePath();
+            ctx.fillStyle = current.fillStr;
+            ctx.fill();
+        }
+
+        for (let i = 0; i < curvesData.length; i++) {
+            let current = curvesData[i];
+            ctx.beginPath();
+            ctx.moveTo(getX(current.pts[0].x), getY(current.pts[0].y));
+            for (let p of current.pts) {
+                if (p.y <= capY) ctx.lineTo(getX(p.x), getY(p.y));
+            }
+            ctx.strokeStyle = current.colorStr;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            let lastPt = current.pts[current.pts.length - 1];
+            if (current.pts.length > 1 && current.pts[0].y < capY && lastPt && lastPt.x > xMin && lastPt.y >= yMin) {
+                let isTopEdge = Math.abs(lastPt.y - capY) < 0.001;
+                let isRightEdge = Math.abs(lastPt.x - xMax) < 0.001;
+                if (isTopEdge) {
+                    delayedLabels.push({ S: current.S, x: lastPt.x, y: lastPt.y, color: current.colorStr, stagger: current.stagger, type: 'top' });
+                } else if (isRightEdge) {
+                    delayedLabels.push({ S: current.S, x: lastPt.x, y: lastPt.y, color: current.colorStr, stagger: current.stagger, type: 'right' });
+                }
+            }
+        }
+
+        renderedPoints = [];
+        plotPoints.forEach(p => {
+            const isNonStandard = p.sigFigs < 2 || p.qs < 10;
+            if (isNonStandard && !showNonStandard) return;
+
+            let px = getX(p.x);
+            let py = getY(p.y);
+
+            if (p.x >= xMin && p.x <= xMax && p.y >= yMin && p.y <= yMax) {
+                renderedPoints.push({ ...p, px, py });
+            }
+
+            ctx.beginPath();
+            if (p.sigFigs < 2) {
+                ctx.moveTo(px, py - 5.5);
+                ctx.lineTo(px + 5, py + 3.5);
+                ctx.lineTo(px - 5, py + 3.5);
+                ctx.closePath();
+            } else if (p.qs < 10) {
+                ctx.rect(px - 3.8, py - 3.8, 7.6, 7.6);
+            } else {
+                ctx.arc(px, py, 4.2, 0, 2 * Math.PI);
+            }
+
+            ctx.fillStyle = p.color;
+            ctx.fill();
+            ctx.strokeStyle = isDark ? '#0f172a' : '#ffffff';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+        });
+
+        ctx.restore();
+
+        delayedLabels.forEach(lbl => {
+            ctx.fillStyle = lbl.color;
+            ctx.font = 'bold 10px sans-serif';
+            if (lbl.type === 'right') {
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(lbl.S + '%', getX(lbl.x) + 4, getY(lbl.y));
+            } else {
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                let yOffset = -4 - (lbl.stagger * 11);
+                ctx.fillText(lbl.S + '%', getX(lbl.x), getY(lbl.y) + yOffset);
+            }
+        });
+
+        let legendX = getX(xMax) + 34;
+        let legendY = marginTop + 10;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = textColor;
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText("Top Users", legendX, legendY);
+        legendY += 22;
+        ctx.font = '11px sans-serif';
+
+        uniqueUsers.slice(0, 15).forEach(name => {
+            let color = userColors[name];
+            ctx.beginPath();
+            ctx.arc(legendX + 5, legendY, 4, 0, 2 * Math.PI);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.strokeStyle = isDark ? '#0f172a' : '#334155';
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+
+            ctx.fillStyle = textColor;
+            ctx.fillText(name.substring(0, 12), legendX + 15, legendY);
+            legendY += 18;
+        });
+
+        if (showNonStandard) {
+            ctx.fillStyle = mutedText;
+            ctx.font = 'italic 10px sans-serif';
+            ctx.fillText("\u25B2 = 1 SF", legendX, legendY + 10);
+            ctx.fillText("\u25A0 = < 10 Qs", legendX, legendY + 24);
+        }
+    }
+
+    // --- EVENT LISTENERS ---
+    els.graphBtn.addEventListener('click', () => {
+        gView = null;
+        els.graphModal.style.display = 'flex';
+        document.getElementById('graph-op-label').textContent = currentOpTab;
+        drawGraph();
+    });
+
+    function closeGraphModal() {
+        els.graphModal.style.display = 'none';
+        els.tooltip.style.display = 'none';
+    }
+
+    els.closeGraphBtn.addEventListener('click', closeGraphModal);
+    els.graphModal.addEventListener('click', (e) => {
+        if (e.target === els.graphModal) closeGraphModal();
+    });
+
+    document.getElementById('graph-zoom-in').addEventListener('click', () => {
+        zoomGraphAt(0.75, 46 + (GRAPH_W - 182) / 2, 36 + (GRAPH_H - 70) / 2);
+    });
+    document.getElementById('graph-zoom-out').addEventListener('click', () => {
+        zoomGraphAt(1.33, 46 + (GRAPH_W - 182) / 2, 36 + (GRAPH_H - 70) / 2);
+    });
+    document.getElementById('graph-reset-view').addEventListener('click', () => {
+        gView = null;
+        drawGraph();
+    });
+
+    els.zoomToggleBtn.addEventListener('click', () => {
+        showNonStandard = !showNonStandard;
+        els.zoomToggleBtn.textContent = showNonStandard ? "Hide Non-Standard" : "Show Non-Standard";
+        els.zoomToggleBtn.classList.toggle('active', showNonStandard);
+        drawGraph();
+    });
+
+    els.infoBtn.addEventListener('click', () => {
+        els.infoPanel.classList.toggle('hidden');
+        els.infoBtn.classList.toggle('active', !els.infoPanel.classList.contains('hidden'));
+    });
+
+    document.getElementById('refresh-lb-btn').addEventListener('click', () => {
+        showToast('Refreshing leaderboard...');
+        fetchLeaderboard();
+    });
+
+    document.getElementById('start-btn').addEventListener('click', startGame);
+    document.getElementById('submit-btn').addEventListener('click', submitAnswer);
+    document.getElementById('in-game-restart-btn').addEventListener('click', startGame);
+    document.getElementById('in-game-home-btn').addEventListener('click', returnToSetup);
+    document.getElementById('play-again-same-btn').addEventListener('click', startGame);
+    document.getElementById('restart-btn').addEventListener('click', returnToSetup);
+    document.getElementById('download-transcript-btn').addEventListener('click', downloadTranscript);
+    document.getElementById('copy-transcript-btn').addEventListener('click', copyTranscript);
+
+    els.sendScoreBtn.addEventListener('click', submitScore);
+    els.playerName.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !els.sendScoreBtn.disabled) submitScore();
+    });
+
+    fetchLeaderboard();
+</script>
+</body>
+</html>

@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MentalPrac</title>
+<style>
+    *, *:before, *:after { box-sizing: border-box; }
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f4f7f6;
+        color: #333;
+        padding: 0 10px 80px 10px; 
+        margin: 0;
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    .game-container {
+        background: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        width: 100%;
+        max-width: 600px;
+        margin: 20px auto 60px auto; 
+    }
+    .settings-group { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.9rem; }
+    
+    input[type="range"] { width: 100%; cursor: pointer; }
+    
+    .op-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        background: #f8f9fa;
+        padding: 10px;
+        border: 1px solid #e9ecef;
+        border-radius: 5px;
+    }
+    .op-grid label { font-weight: normal; margin: 0; display: flex; align-items: center; gap: 5px; font-size: 0.85rem;}
+    
+    .format-dropdown {
+        max-height: 150px;
+        overflow-y: auto;
+        background: #f8f9fa;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        padding: 10px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+    .format-dropdown label { font-weight: normal; margin: 0; display: flex; align-items: center; gap: 5px; font-size: 0.85rem;}
+
+    input[type="number"], input[type="text"] {
+        width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .answer-wrapper { display: flex; align-items: center; gap: 10px; }
+    #answer-base { flex: 7; font-family: 'Cambria Math', 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 1.2rem; padding: 10px; }
+    .e-label { font-family: 'Cambria Math', 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 1.2rem; font-weight: bold; color: #555; }
+    #answer-exp { flex: 1; font-family: 'Cambria Math', 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 1.2rem; padding: 10px; }
+
+    button {
+        width: 100%; padding: 12px; background-color: #3498db; color: white;
+        border: none; border-radius: 5px; font-size: 1rem; cursor: pointer; margin-top: 10px;
+        font-weight: 600;
+    }
+    button:hover { background-color: #2980b9; }
+    
+    .hidden { display: none !important; }
+    
+    #question-text { 
+        font-family: 'Cambria Math', 'Consolas', 'Monaco', 'Courier New', monospace;
+        font-size: 1.7rem; font-weight: bold; margin: 20px 0; 
+        text-align: center; letter-spacing: 1px;
+        white-space: nowrap;
+        overflow: visible;
+        padding-bottom: 5px;
+        width: 100%;
+    }
+
+    .header-buttons {
+        display: flex;
+        gap: 8px;
+    }
+    .header-buttons button {
+        background-color: #2c3e50; color: #adbac7; border: none; padding: 6px 12px; 
+        border-radius: 5px; cursor: pointer; font-size: 0.85rem; width: auto; margin-top: 0;
+    }
+    .header-buttons button:hover { background-color: #e74c3c; color: white; }
+
+    #pause-btn {
+        background-color: #2c3e50; color: #adbac7; border: none; padding: 0; width: 30px; height: 30px;
+        border-radius: 5px; cursor: pointer; margin: 0;
+        display: flex; align-items: center; justify-content: center; transition: background-color 0.2s, color 0.2s;
+    }
+    #pause-btn:hover { background-color: #e74c3c; color: white; }
+
+    /* Rolling Stats Box */
+    .rolling-stats-box {
+        margin-top: 15px;
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 5px;
+        border: 1px solid #e9ecef;
+        transition: opacity 0.3s ease;
+    }
+    .rolling-stats-box p { margin: 5px 0; font-size: 0.9rem; }
+    
+    /* Toggle Buttons */
+    .stats-toggle {
+        background: transparent;
+        color: #2c3e50;
+        border: 1px solid #7f8c8d;
+        border-radius: 5px;
+        padding: 5px 15px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        display: block;
+        margin: 0 auto 10px auto;
+        transition: background-color 0.2s, color 0.2s;
+        width: auto;
+    }
+    .stats-toggle:hover { background: rgba(44, 62, 80, 0.05); }
+
+    .axis-toggle {
+        position: absolute;
+        bottom: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #fafafa;
+        color: #7f8c8d;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        padding: 2px 10px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.2s, color 0.2s;
+        z-index: 10;
+        width: max-content;
+        display: inline-block;
+    }
+    .axis-toggle:hover { background: #eee; color: #2c3e50; }
+
+    /* Graph Container */
+    .graph-container {
+        margin-top: 15px;
+        width: 100%;
+        background: #fafafa;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        overflow: hidden;
+        position: relative;
+    }
+    canvas {
+        display: block;
+        width: 100%; 
+        cursor: grab;
+        touch-action: none;
+    }
+    canvas:active { cursor: grabbing; }
+
+    .graph-instructions {
+        text-align: center; font-size: 0.75rem; color: #7f8c8d; margin-top: 5px;
+    }
+
+    /* Interactive Tooltip */
+    #graph-tooltip {
+        position: absolute;
+        display: none;
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        padding: 10px;
+        font-family: 'Cambria Math', 'Consolas', 'Monaco', 'Courier New', monospace;
+        font-size: 14px;
+        color: #333;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        pointer-events: none; 
+        z-index: 1000;
+        line-height: 1.4;
+        min-width: 180px;
+        white-space: nowrap;
+    }
+    
+    #graph-tooltip::after, #graph-tooltip::before {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: var(--pointer-left, 50%);
+        transform: translateX(-50%);
+        border-style: solid;
+    }
+    #graph-tooltip::after {
+        border-width: 6px;
+        border-color: rgba(255, 255, 255, 0.95) transparent transparent transparent;
+        margin-top: -1px; 
+    }
+    #graph-tooltip::before {
+        border-width: 7px;
+        border-color: #ced4da transparent transparent transparent;
+    }
+
+    #graph-tooltip strong { color: #2c3e50; font-size: 15px;}
+    #graph-tooltip span.err { color: #c0392b; }
+
+    /* Modal Styles */
+    .modal-overlay {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.6);
+        z-index: 2000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .modal-overlay.hidden { display: none !important; }
+    .modal-content {
+        background: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        width: 95%;
+        max-width: 500px;
+        position: relative;
+    }
+    .modal-close {
+        position: absolute;
+        top: 10px; right: 15px;
+        background: none; border: none;
+        font-size: 1.8rem; color: #7f8c8d;
+        cursor: pointer; padding: 0; margin: 0; width: auto;
+    }
+    .modal-close:hover { color: #e74c3c; }
+
+    @media (max-width: 480px) {
+        .op-grid, .format-dropdown { grid-template-columns: repeat(2, 1fr); }
+    }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+    
+    <!-- Setup Screen -->
+    <div id="setup-screen">
+        <h2 style="margin-top: 0; text-align: center; color: #2c3e50;">MentalPrac</h2>
+        
+        <div class="settings-group">
+            <label>Ops per Question: <span id="ops-display">1</span></label>
+            <input type="range" id="num-ops" value="1" min="1" max="5">
+        </div>
+
+        <div class="settings-group">
+            <label>Allowed Operations:</label>
+            <div class="op-grid" id="op-checkboxes">
+                <label><input type="checkbox" value="+" checked> Addition (+)</label>
+                <label><input type="checkbox" value="-" checked> Subtraction (-)</label>
+                <label><input type="checkbox" value="*" checked> Multiplication (*)</label>
+                <label><input type="checkbox" value="/" checked> Division (/)</label>
+                <label><input type="checkbox" value="square" checked> Squares (x²)</label>
+                <label><input type="checkbox" value="sqrt" checked> Roots (√)</label>
+                <label><input type="checkbox" value="sincos"> Sine/Cosine (sin/cos)</label>
+                <label><input type="checkbox" value="tan"> Tangent (tan)</label>
+                <div style="display: flex; align-items: center; font-size: 0.75rem; color: #7f8c8d; font-style: italic;">All trig calculations use degrees.</div>
+            </div>
+        </div>
+
+        <div class="settings-group">
+            <label>Sig Fig Cap: <span id="sf-display">2</span></label>
+            <input type="range" id="sf-slider" value="2" min="1" max="4">
+        </div>
+
+        <div class="settings-group">
+            <label>Number Formats:</label>
+            <div id="format-dropdown" class="format-dropdown">
+                <!-- Checkboxes injected by JS -->
+            </div>
+        </div>
+
+        <button id="start-btn">Start Practice</button>
+    </div>
+
+    <!-- Gameplay Screen -->
+    <div id="game-screen" class="hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div id="progress" style="font-weight: bold; font-size: 1.2rem;">Q1</div>
+                <button id="pause-btn" title="Toggle pause. Finishes current question, then pauses timer and hides the next until resumed.">
+                    <svg width="12" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+            </div>
+            <div class="header-buttons">
+                <button id="in-game-reset-btn" onclick="startRun()">Reset</button>
+                <button id="in-game-home-btn" onclick="returnToHome()">Home</button>
+            </div>
+        </div>
+        
+        <div id="play-area">
+            <div id="question-text"></div>
+            
+            <div class="answer-wrapper">
+                <input type="text" inputmode="decimal" id="answer-base" placeholder="Enter base" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" autofocus>
+                <span class="e-label">e</span>
+                <input type="number" inputmode="numeric" id="answer-exp" value="0" step="1" autocomplete="off">
+            </div>
+            
+            <button id="submit-btn">Submit</button>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pause-overlay" class="hidden" style="text-align: center; padding: 30px 0;">
+            <h3 style="color: #2c3e50; margin-top: 0;">Paused</h3>
+            <p style="color: #7f8c8d; font-size: 0.95rem; margin-bottom: 20px;">No peeking. Timer stopped.</p>
+            <button id="resume-btn" style="background-color: #2ecc71; width: 100%; max-width: 200px; margin: 0 auto;">Resume</button>
+        </div>
+
+        <!-- Rolling Stats Box with Flex Layout for the Op Chart Button -->
+        <div id="rolling-stats-box" class="rolling-stats-box">
+            <div style="display: flex; justify-content: space-between; align-items: stretch; gap: 15px;">
+                <div style="flex: 1;">
+                    <button id="stats-toggle-btn" class="stats-toggle" style="margin: 0 0 10px 0;">Last 10 Qs &#x25BE;</button>
+                    <p><strong>Average Raw Score:</strong> <span id="roll-raw">N/A</span>% (Effective Error: <span id="roll-error">N/A</span>)</p>
+                    <p><strong>Time-Adjusted Score:</strong> <span id="roll-adj">N/A</span>% (Effective Pace: <span id="roll-pace">N/A</span>)</p>
+                </div>
+                <button id="open-chart-btn" style="width: 85px; margin: 0; padding: 10px; font-size: 0.85rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; background-color: #8e44ad; flex-shrink: 0;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+                    Op Chart
+                </button>
+            </div>
+        </div>
+        
+        <div class="graph-container">
+            <canvas id="live-graph"></canvas>
+            <button id="x-axis-toggle" class="axis-toggle">Qs &#x25BE;</button>
+        </div>
+        <div class="graph-instructions">Drag horizontally to pan previous entries. Click dots to pin tooltip.</div>
+    </div>
+</div>
+
+<!-- Proficiency Chart Modal -->
+<div id="chart-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <button class="modal-close" id="close-chart-btn">&times;</button>
+        <h3 style="margin-top: 0; text-align: center; color: #2c3e50;">Operation Proficiency</h3>
+        <p style="text-align: center; font-size: 0.8rem; color: #7f8c8d; margin-top: -10px;">Run as a Whole</p>
+        <div style="width: 100%; display: flex; justify-content: center;">
+            <canvas id="op-chart"></canvas>
+        </div>
+        <div style="display: flex; justify-content: center; margin-top: 15px;">
+            <button id="download-chart-btn" style="width: auto; padding: 8px 20px; font-size: 0.95rem; background-color: #3498db; margin: 0;">Download Chart</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const els = {
+        setup: document.getElementById('setup-screen'),
+        game: document.getElementById('game-screen'),
+        numOps: document.getElementById('num-ops'),
+        opsDisplay: document.getElementById('ops-display'),
+        sfSlider: document.getElementById('sf-slider'),
+        sfDisplay: document.getElementById('sf-display'),
+        formatDropdown: document.getElementById('format-dropdown'),
+        opCheckboxes: document.querySelectorAll('#op-checkboxes input[type="checkbox"]'),
+        playArea: document.getElementById('play-area'),
+        pauseOverlay: document.getElementById('pause-overlay'),
+        pauseBtn: document.getElementById('pause-btn'),
+        resumeBtn: document.getElementById('resume-btn'),
+        qText: document.getElementById('question-text'),
+        ansBase: document.getElementById('answer-base'),
+        ansExp: document.getElementById('answer-exp'),
+        progress: document.getElementById('progress'),
+        canvas: document.getElementById('live-graph'),
+        statsBox: document.getElementById('rolling-stats-box'),
+        statsToggleBtn: document.getElementById('stats-toggle-btn'),
+        xAxisToggleBtn: document.getElementById('x-axis-toggle'),
+        chartModal: document.getElementById('chart-modal'),
+        openChartBtn: document.getElementById('open-chart-btn'),
+        closeChartBtn: document.getElementById('close-chart-btn'),
+        opChart: document.getElementById('op-chart'),
+        downloadChartBtn: document.getElementById('download-chart-btn')
+    };
+
+    const ctx = els.canvas.getContext('2d');
+    const opCtx = els.opChart.getContext('2d');
+    
+    // High-DPI Scale Factors for Main Graph
+    const LOGICAL_W = 600;
+    const LOGICAL_H = 300;
+
+    // High-DPI Scale Factors for Op Chart
+    const OP_SIZE = 400;
+
+    function initCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        // Main
+        els.canvas.width = LOGICAL_W * dpr;
+        els.canvas.height = LOGICAL_H * dpr;
+        els.canvas.style.width = '100%'; 
+        ctx.scale(dpr, dpr);
+
+        // Op Chart
+        els.opChart.width = OP_SIZE * dpr;
+        els.opChart.height = OP_SIZE * dpr;
+        els.opChart.style.width = '100%';
+        els.opChart.style.maxWidth = OP_SIZE + 'px';
+        opCtx.scale(dpr, dpr);
+    }
+    initCanvas();
+    
+    let tooltip = document.getElementById('graph-tooltip');
+    if (!tooltip) {
+        tooltip = document.createElement('div');
+        tooltip.id = 'graph-tooltip';
+        document.body.appendChild(tooltip);
+    }
+    
+    let state = {
+        ops: 1, currentQ: 1, startTime: 0, currentAns: 0, currentExprStr: '', currentOp: '', currentOpsUsed: [],
+        opTally: {}, opTotal: 0, // Global operation counts for RNG protection
+        halfLife: 60.0, targetTime: 30.0, k: 0,
+        allowedOps: [], allowedFormats: [],
+        graphData: [], graphPanOffset: 0, graphPanTimeOffset: 0, cumulativeTime: 0,
+        statsMode: 'last10', xAxisMode: 'qs',
+        autoTooltipTimer: null,
+        pendingPause: false, isPaused: false
+    };
+
+    let isDraggingGraph = false;
+    let lastMouseX = 0;
+    
+    let hitPoints = [];
+    let hoveredNode = null;
+    let pinnedNode = null;
+
+    // --- PAUSE LOGIC ---
+    els.pauseBtn.addEventListener('click', () => {
+        if (state.isPaused) return; 
+        state.pendingPause = !state.pendingPause;
+        if (state.pendingPause) {
+            els.pauseBtn.style.backgroundColor = '#e74c3c';
+            els.pauseBtn.style.color = 'white';
+        } else {
+            els.pauseBtn.style.backgroundColor = '';
+            els.pauseBtn.style.color = '';
+        }
+    });
+
+    els.resumeBtn.addEventListener('click', () => {
+        state.isPaused = false;
+        els.pauseOverlay.classList.add('hidden');
+        els.playArea.classList.remove('hidden');
+        nextQuestion();
+    });
+
+    // Chart Modal Handlers & Animation State
+    let chartAnimStart = null;
+    let chartAnimFrame = null;
+    let opChartSlicesMeta = [];
+    let opChartTransitions = {};
+    let opChartHover = { op: null, type: null };
+    let chartTicks = [0, 50, 70, 80, 90, 95, 100];
+    let chartLabelAngle = -Math.PI / 2;
+
+    els.opChart.addEventListener('mousemove', (e) => {
+        const rect = els.opChart.getBoundingClientRect();
+        const scale = OP_SIZE / rect.width;
+        const mx = (e.clientX - rect.left) * scale;
+        const my = (e.clientY - rect.top) * scale;
+        
+        const cx = OP_SIZE / 2;
+        const cy = OP_SIZE / 2;
+        const dx = mx - cx;
+        const dy = my - cy;
+        const r = Math.sqrt(dx*dx + dy*dy);
+        let theta = Math.atan2(dy, dx);
+        
+        if (theta < -Math.PI / 2) theta += Math.PI * 2;
+
+        let found = null;
+        const maxR = (OP_SIZE / 2) - 80; 
+        
+        if (r <= maxR) {
+            for (let meta of opChartSlicesMeta) {
+                if (theta >= meta.currentAngle && theta <= meta.currentAngle + meta.opAngle) {
+                    if (theta <= meta.currentAngle + meta.accAngle) {
+                        found = { op: meta.op, type: 'acc' };
+                    } else {
+                        found = { op: meta.op, type: 'spd' };
+                    }
+                    break;
+                }
+            }
+        }
+        
+        if (found) {
+            opChartHover = found;
+            els.opChart.style.cursor = 'pointer';
+        } else {
+            opChartHover = { op: null, type: null };
+            els.opChart.style.cursor = 'default';
+        }
+    });
+
+    els.opChart.addEventListener('mouseout', () => {
+        opChartHover = { op: null, type: null };
+        els.opChart.style.cursor = 'default';
+    });
+
+    els.openChartBtn.addEventListener('click', () => {
+        els.chartModal.classList.remove('hidden');
+        chartAnimStart = null; 
+        
+        const subtitle = els.chartModal.querySelector('p');
+        if (subtitle) subtitle.innerText = "Run as a Whole";
+        const legend = els.chartModal.querySelector('div[style*="justify-content: space-around"]');
+        if (legend) legend.style.display = 'none';
+
+        opChartSlicesMeta = [];
+        opChartTransitions = {};
+        opChartHover = { op: null, type: null };
+
+        if (state.graphData.length > 0) {
+            let opsData = {};
+            state.graphData.forEach(d => {
+                if (!d.op) return;
+                if (!opsData[d.op]) opsData[d.op] = { count: 0, rawSum: 0, multSum: 0 };
+                opsData[d.op].count++;
+                opsData[d.op].rawSum += d.rawScore;
+                
+                let mult = 0;
+                if (d.rawScore > 0) {
+                    mult = (d.adjScore / d.rawScore) * 100;
+                }
+                opsData[d.op].multSum += mult;
+            });
+            
+            const order = ['+', '-', '*', '/', 'sqrt', 'square', 'sincos', 'tan', 'leaf'];
+            let keys = Object.keys(opsData).sort((a, b) => {
+                let ia = order.indexOf(a);
+                let ib = order.indexOf(b);
+                if (ia === -1) ia = 99;
+                if (ib === -1) ib = 99;
+                return ia - ib;
+            });
+
+            let totalQs = 0;
+            let largestOp = keys[0];
+            let maxCount = -1;
+            
+            keys.forEach(k => {
+                totalQs += opsData[k].count;
+                if (opsData[k].count > maxCount) {
+                    maxCount = opsData[k].count;
+                    largestOp = k;
+                }
+            });
+
+            const maxR = (OP_SIZE / 2) - 80; 
+            let tempAngle = -Math.PI / 2;
+            chartLabelAngle = -Math.PI / 2;
+
+            const opNames = {'+': 'Add', '-': 'Sub', '*': 'Mult', '/': 'Div', 'square': 'x²', 'sqrt': '√', 'sincos': 'sin/cos', 'tan': 'tan', 'leaf': 'None'};
+            const hueMap = {'+': 0, '-': 30, '*': 60, '/': 120, 'sqrt': 210, 'square': 240, 'sincos': 280, 'tan': 320, 'leaf': 0};
+
+            function getRadius(score) {
+                let clamped = Math.max(0, Math.min(100, score));
+                for (let i = 0; i < chartTicks.length - 1; i++) {
+                    if (clamped >= chartTicks[i] && clamped <= chartTicks[i+1]) {
+                        let t = (clamped - chartTicks[i]) / (chartTicks[i+1] - chartTicks[i]);
+                        let rMin = maxR * (i / (chartTicks.length - 1));
+                        let rMax = maxR * ((i + 1) / (chartTicks.length - 1));
+                        return rMin + t * (rMax - rMin);
+                    }
+                }
+                return maxR;
+            }
+
+            keys.forEach(op => {
+                let hue = hueMap[op] !== undefined ? hueMap[op] : 0;
+                let data = opsData[op];
+                let avgRaw = data.rawSum / data.count;
+                let avgMult = data.multSum / data.count;
+                let opAngle = (data.count / totalQs) * (Math.PI * 2);
+                
+                let totalScore = avgRaw + avgMult;
+                let rawRatio = totalScore === 0 ? 0.5 : avgRaw / totalScore;
+                let accRatio = 0.25 + (rawRatio * 0.50);
+                
+                if (op === largestOp) {
+                    chartLabelAngle = tempAngle + (opAngle * accRatio);
+                }
+                
+                opChartTransitions[op] = { acc: 0, spd: 0 };
+
+                opChartSlicesMeta.push({
+                    op, hue, 
+                    currentAngle: tempAngle, opAngle, 
+                    accAngle: opAngle * accRatio, 
+                    speedAngle: opAngle * (1 - accRatio),
+                    accRadius: getRadius(avgRaw), 
+                    speedRadius: getRadius(avgMult),
+                    rawAvg: avgRaw,
+                    multAvg: avgMult,
+                    labelStr: opNames[op] || op,
+                    count: data.count
+                });
+                
+                tempAngle += opAngle;
+            });
+        }
+
+        if (chartAnimFrame) cancelAnimationFrame(chartAnimFrame);
+        drawOpChart();
+    });
+    
+    els.closeChartBtn.addEventListener('click', () => {
+        els.chartModal.classList.add('hidden');
+        if (chartAnimFrame) cancelAnimationFrame(chartAnimFrame);
+    });
+
+    els.downloadChartBtn.addEventListener('click', () => {
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = els.opChart.width;
+        tempCanvas.height = els.opChart.height;
+        const tCtx = tempCanvas.getContext('2d');
+        
+        tCtx.fillStyle = '#ffffff';
+        tCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+        tCtx.drawImage(els.opChart, 0, 0);
+
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        
+        const timestamp = `${year}-${month}-${day}_${hours}-${minutes}`;
+
+        const dataURL = tempCanvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = `mentalprac-op-chart_${timestamp}.png`;
+        link.href = dataURL;
+        link.click();
+    });
+
+    function drawFloatingLabel(ctx, cx, cy, angle, radius, text, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        let tx = cx + Math.cos(angle) * radius;
+        let ty = cy + Math.sin(angle) * radius;
+        
+        ctx.font = 'bold 12px Arial';
+        let w = ctx.measureText(text).width + 16;
+        let h = 22;
+
+        ctx.fillStyle = 'rgba(44, 62, 80, 0.9)';
+        ctx.beginPath();
+        let hw = w/2;
+        let hh = h/2;
+        ctx.arc(tx - hw + hh, ty, hh, Math.PI/2, -Math.PI/2);
+        ctx.arc(tx + hw - hh, ty, hh, -Math.PI/2, Math.PI/2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, tx, ty);
+        ctx.restore();
+    }
+
+    function drawOpChart() {
+        if (!chartAnimStart) chartAnimStart = performance.now();
+        let elapsed = performance.now() - chartAnimStart;
+
+        opCtx.clearRect(0, 0, OP_SIZE, OP_SIZE);
+        
+        if (state.graphData.length === 0) {
+            opCtx.fillStyle = '#7f8c8d';
+            opCtx.font = '14px Arial';
+            opCtx.textAlign = 'center';
+            opCtx.textBaseline = 'middle';
+            opCtx.fillText("No data recorded yet.", OP_SIZE/2, OP_SIZE/2);
+            return;
+        }
+        
+        const cx = OP_SIZE / 2;
+        const cy = OP_SIZE / 2;
+        const maxR = (OP_SIZE / 2) - 80; 
+
+        opChartSlicesMeta.forEach(meta => {
+            ['acc', 'spd'].forEach(type => {
+                let target = (opChartHover.op === meta.op && opChartHover.type === type) ? 1 : 0;
+                let current = opChartTransitions[meta.op][type];
+                if (current < target) opChartTransitions[meta.op][type] = Math.min(1, current + 0.15);
+                if (current > target) opChartTransitions[meta.op][type] = Math.max(0, current - 0.15);
+            });
+        });
+
+        const T_SWEEP = 500;
+        const T_DELAY = 50;
+        const T_RADIAL = 400;
+
+        let sweepProgress = Math.min(1, Math.max(0, elapsed / T_SWEEP));
+        let easedSweep = 1 - Math.pow(1 - sweepProgress, 3); 
+        let sweepAngleMask = easedSweep * Math.PI * 2;
+
+        opCtx.save();
+        opCtx.beginPath();
+        opCtx.moveTo(cx, cy);
+        opCtx.arc(cx, cy, maxR + 150, -Math.PI / 2, -Math.PI / 2 + sweepAngleMask);
+        opCtx.closePath();
+        opCtx.clip();
+
+        opCtx.strokeStyle = '#e0e0e0';
+        for (let i = 0; i < chartTicks.length; i++) {
+            let r = maxR * (i / (chartTicks.length - 1));
+            if (r > 0) {
+                opCtx.beginPath();
+                opCtx.arc(cx, cy, r, 0, Math.PI * 2);
+                opCtx.stroke();
+            }
+        }
+        opCtx.restore();
+
+        opChartSlicesMeta.forEach((meta, index) => {
+            let sliceStart = T_SWEEP + (index * T_DELAY);
+            let p = Math.min(1, Math.max(0, (elapsed - sliceStart) / T_RADIAL));
+            let easedP = 1 - Math.pow(1 - p, 4); 
+            
+            if (easedP > 0) {
+                let accHover = opChartTransitions[meta.op].acc;
+                let spdHover = opChartTransitions[meta.op].spd;
+                
+                let easeAcc = 1 - Math.pow(1 - accHover, 3);
+                let easeSpd = 1 - Math.pow(1 - spdHover, 3);
+
+                let curAccR = (meta.accRadius + (15 * easeAcc)) * easedP;
+                let curSpdR = (meta.speedRadius + (15 * easeSpd)) * easedP;
+                
+                let accGrad = opCtx.createRadialGradient(cx, cy, 0, cx, cy, maxR);
+                accGrad.addColorStop(0, `hsla(${meta.hue}, 100%, 45%, 0.35)`);
+                accGrad.addColorStop(1, `hsla(${meta.hue}, 100%, 45%, 0.95)`);
+
+                let spdGrad = opCtx.createRadialGradient(cx, cy, 0, cx, cy, maxR);
+                spdGrad.addColorStop(0, `hsla(${meta.hue}, 55%, 65%, 0.35)`);
+                spdGrad.addColorStop(1, `hsla(${meta.hue}, 55%, 65%, 0.95)`);
+
+                if (curAccR > 0) {
+                    opCtx.beginPath();
+                    opCtx.moveTo(cx, cy);
+                    opCtx.arc(cx, cy, curAccR, meta.currentAngle, meta.currentAngle + meta.accAngle);
+                    opCtx.closePath();
+                    opCtx.fillStyle = accGrad;
+                    opCtx.fill();
+                }
+                
+                if (curSpdR > 0) {
+                    opCtx.beginPath();
+                    opCtx.moveTo(cx, cy);
+                    opCtx.arc(cx, cy, curSpdR, meta.currentAngle + meta.accAngle, meta.currentAngle + meta.opAngle);
+                    opCtx.closePath();
+                    opCtx.fillStyle = spdGrad;
+                    opCtx.fill();
+                }
+            }
+        });
+
+        opCtx.save();
+        opCtx.beginPath();
+        opCtx.moveTo(cx, cy);
+        opCtx.arc(cx, cy, maxR + 150, -Math.PI / 2, -Math.PI / 2 + sweepAngleMask);
+        opCtx.closePath();
+        opCtx.clip();
+
+        opChartSlicesMeta.forEach((meta) => {
+            let midAngle = meta.currentAngle + (meta.opAngle / 2);
+            
+            opCtx.font = 'bold 16px Arial';
+            let opWidth = opCtx.measureText(meta.labelStr).width;
+            
+            let labelX = cx + Math.cos(midAngle) * (maxR + 35);
+            let labelY = cy + Math.sin(midAngle) * (maxR + 35);
+            opCtx.fillStyle = '#2c3e50';
+            opCtx.textAlign = 'center';
+            opCtx.textBaseline = 'middle';
+            opCtx.fillText(meta.labelStr, labelX, labelY);
+            
+            let extraR = Math.max(18, Math.abs(Math.cos(midAngle)) * (opWidth/2 + 15) + Math.abs(Math.sin(midAngle)) * 18);
+            let countR = maxR + 35 + extraR;
+            
+            let countX = cx + Math.cos(midAngle) * countR;
+            let countY = cy + Math.sin(midAngle) * countR;
+            opCtx.fillStyle = '#7f8c8d';
+            opCtx.font = 'italic 11px Arial';
+            opCtx.fillText(`(${meta.count} Qs)`, countX, countY);
+            
+            opCtx.beginPath();
+            opCtx.moveTo(cx, cy);
+            opCtx.lineTo(cx + Math.cos(meta.currentAngle) * maxR, cy + Math.sin(meta.currentAngle) * maxR);
+            opCtx.strokeStyle = '#333';
+            opCtx.lineWidth = 1.5;
+            opCtx.stroke();
+        });
+
+        if (opChartSlicesMeta.length > 0) {
+            opCtx.beginPath();
+            opCtx.moveTo(cx, cy);
+            opCtx.lineTo(cx + Math.cos(opChartSlicesMeta[opChartSlicesMeta.length-1].currentAngle + opChartSlicesMeta[opChartSlicesMeta.length-1].opAngle) * maxR, cy + Math.sin(opChartSlicesMeta[opChartSlicesMeta.length-1].currentAngle + opChartSlicesMeta[opChartSlicesMeta.length-1].opAngle) * maxR);
+            opCtx.stroke();
+        }
+        opCtx.restore(); 
+
+        opChartSlicesMeta.forEach((meta, index) => {
+            let sliceStart = T_SWEEP + (index * T_DELAY);
+            let p = Math.min(1, Math.max(0, (elapsed - sliceStart) / T_RADIAL));
+            let easedP = 1 - Math.pow(1 - p, 4);
+
+            if (easedP > 0) {
+                let curAccR = meta.accRadius;
+                let accMid = meta.currentAngle + (meta.accAngle / 2);
+                let accTextR = Math.min(Math.max(curAccR * 0.75, 25), maxR * 0.85);
+                let accFontSize = Math.max(0, Math.min(10, (accTextR * meta.accAngle) / 1.8)); 
+
+                if (curAccR > 15 && accFontSize >= 4) {
+                    opCtx.save();
+                    opCtx.translate(cx + Math.cos(accMid)*accTextR, cy + Math.sin(accMid)*accTextR);
+                    if (accMid > Math.PI/2 || accMid < -Math.PI/2) opCtx.rotate(accMid + Math.PI);
+                    else opCtx.rotate(accMid);
+                    opCtx.fillStyle = `rgba(0,0,0,${0.7 * easedP})`;
+                    opCtx.font = `bold ${accFontSize}px Arial`;
+                    opCtx.textAlign = 'center';
+                    opCtx.textBaseline = 'middle';
+                    opCtx.fillText('ACC', 0, 0);
+                    opCtx.restore();
+                }
+
+                let curSpdR = meta.speedRadius;
+                let spdMid = meta.currentAngle + meta.accAngle + (meta.speedAngle / 2);
+                let spdTextR = Math.min(Math.max(curSpdR * 0.75, 25), maxR * 0.85);
+                let spdFontSize = Math.max(0, Math.min(10, (spdTextR * meta.speedAngle) / 1.8));
+                
+                if (curSpdR > 15 && spdFontSize >= 4) {
+                    opCtx.save();
+                    opCtx.translate(cx + Math.cos(spdMid)*spdTextR, cy + Math.sin(spdMid)*spdTextR);
+                    if (spdMid > Math.PI/2 || spdMid < -Math.PI/2) opCtx.rotate(spdMid + Math.PI);
+                    else opCtx.rotate(spdMid);
+                    opCtx.fillStyle = `rgba(0,0,0,${0.6 * easedP})`;
+                    opCtx.font = `bold ${spdFontSize}px Arial`;
+                    opCtx.textAlign = 'center';
+                    opCtx.textBaseline = 'middle';
+                    opCtx.fillText('SPD', 0, 0);
+                    opCtx.restore();
+                }
+            }
+        });
+
+        opCtx.font = '8px Arial';
+        opCtx.lineWidth = 3;
+        opCtx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        opCtx.fillStyle = '#7f8c8d';
+        opCtx.textAlign = 'center';
+        opCtx.textBaseline = 'middle';
+        
+        for (let i = 1; i < chartTicks.length; i++) {
+            let r = maxR * (i / (chartTicks.length - 1));
+            let lx = cx + Math.cos(chartLabelAngle) * r;
+            let ly = cy + Math.sin(chartLabelAngle) * r;
+            opCtx.strokeText(chartTicks[i] + '%', lx, ly); 
+            opCtx.fillText(chartTicks[i] + '%', lx, ly);   
+        }
+
+        opCtx.beginPath();
+        opCtx.arc(cx, cy, 3, 0, Math.PI * 2);
+        opCtx.fillStyle = '#333';
+        opCtx.fill();
+
+        opChartSlicesMeta.forEach((meta) => {
+            let accHover = opChartTransitions[meta.op].acc;
+            let spdHover = opChartTransitions[meta.op].spd;
+
+            if (accHover > 0) {
+                let easeAcc = 1 - Math.pow(1 - accHover, 3);
+                let curAccR = meta.accRadius + (15 * easeAcc);
+                let accMid = meta.currentAngle + (meta.accAngle / 2);
+                drawFloatingLabel(opCtx, cx, cy, accMid, curAccR + 20, meta.rawAvg.toFixed(1) + '%', accHover);
+            }
+
+            if (spdHover > 0) {
+                let easeSpd = 1 - Math.pow(1 - spdHover, 3);
+                let curSpdR = meta.speedRadius + (15 * easeSpd);
+                let spdMid = meta.currentAngle + meta.accAngle + (meta.speedAngle / 2);
+                drawFloatingLabel(opCtx, cx, cy, spdMid, curSpdR + 20, meta.multAvg.toFixed(1) + '%', spdHover);
+            }
+        });
+
+        if (!els.chartModal.classList.contains('hidden')) {
+            chartAnimFrame = requestAnimationFrame(drawOpChart);
+        }
+    }
+
+    function colorizeParens(str) {
+        const parenCount = (str.match(/\(/g) || []).length;
+        if (parenCount <= 1) return str;
+
+        const colors = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c'];
+        let depth = 0;
+        let result = '';
+        let inTag = false;
+        
+        for (let i = 0; i < str.length; i++) {
+            const char = str[i];
+            if (char === '<') inTag = true;
+            if (char === '>') {
+                inTag = false;
+                result += char;
+                continue;
+            }
+            if (!inTag) {
+                if (char === '(') {
+                    const color = colors[depth % colors.length];
+                    result += `<span style="color: ${color}; font-weight: 900;">(</span>`;
+                    depth++;
+                } else if (char === ')') {
+                    depth--;
+                    const color = colors[Math.max(0, depth) % colors.length]; 
+                    result += `<span style="color: ${color}; font-weight: 900;">)</span>`;
+                } else {
+                    result += char;
+                }
+            } else {
+                result += char;
+            }
+        }
+        return result;
+    }
+
+    function generateFormats(maxSF) {
+        let formats = [];
+        for (let sf = 1; sf <= maxSF; sf++) {
+            for (let dec = sf; dec >= 0; dec--) {
+                let str = '';
+                if (dec === sf) {
+                    str = 'X'.repeat(sf);
+                } else if (dec > 0) {
+                    str = 'X'.repeat(dec) + '.' + 'X'.repeat(sf - dec);
+                } else {
+                    str = '0.' + 'X'.repeat(sf);
+                }
+                let shift = dec - sf;
+                formats.push({ sf, shift, str });
+            }
+        }
+        return formats;
+    }
+
+    function updateFormatDropdown() {
+        const maxSF = parseInt(els.sfSlider.value);
+        els.sfDisplay.innerText = maxSF;
+        const formats = generateFormats(maxSF);
+        
+        els.formatDropdown.innerHTML = formats.map((f) => `
+            <label>
+                <input type="checkbox" value='${JSON.stringify({sf: f.sf, shift: f.shift})}' ${(f.sf === maxSF && !f.str.startsWith('0.')) ? 'checked' : ''}> 
+                ${f.str}
+            </label>
+        `).join('');
+    }
+
+    els.sfSlider.addEventListener('input', updateFormatDropdown);
+    els.numOps.addEventListener('input', (e) => { els.opsDisplay.innerText = e.target.value; });
+
+    updateFormatDropdown();
+
+    function generateNumber(format) {
+        const baseMin = Math.pow(10, format.sf - 1);
+        const baseMax = Math.pow(10, format.sf) - 1;
+        let base = Math.floor(Math.random() * (baseMax - baseMin + 1)) + baseMin;
+        
+        if (format.sf > 1 && format.shift < 0) {
+            while (base % 10 === 0) {
+                base = Math.floor(Math.random() * (baseMax - baseMin + 1)) + baseMin;
+            }
+        }
+        
+        const val = base * Math.pow(10, format.shift);
+        let decPlaces = format.shift < 0 ? -format.shift : 0;
+        return { val: val, str: val.toFixed(decPlaces) };
+    }
+
+    function generateExpression(n, allowedOps, allowedFormats) {
+        if (n === 0) {
+            const format = allowedFormats[Math.floor(Math.random() * allowedFormats.length)];
+            const num = generateNumber(format);
+            return { val: num.val, str: num.str, op: 'leaf', opsUsed: [] };
+        }
+        
+        let opsList = allowedOps.length > 0 ? allowedOps : ['+'];
+        
+        // RNG Protection: Op Usage Cap
+        if (allowedOps.length > 2 && state.opTotal > 0) {
+            const cap = 1.0 / (allowedOps.length - 1);
+            let filtered = allowedOps.filter(o => {
+                let fraction = (state.opTally[o] || 0) / state.opTotal;
+                return fraction <= cap;
+            });
+            if (filtered.length > 0) {
+                opsList = filtered;
+            }
+        }
+        
+        let attempts = 0;
+        while (true) {
+            attempts++;
+            // Fallback to full list if impossible constraints are met locally
+            let currentOps = (attempts > 50) ? (allowedOps.length > 0 ? allowedOps : ['+']) : opsList;
+            const op = currentOps[Math.floor(Math.random() * currentOps.length)];
+            
+            try {
+                if (['+', '-', '*', '/'].includes(op)) {
+                    const leftN = Math.floor(Math.random() * n);
+                    const rightN = (n - 1) - leftN;
+                    let left = generateExpression(leftN, allowedOps, allowedFormats);
+                    let right = generateExpression(rightN, allowedOps, allowedFormats);
+                    let used = [op, ...left.opsUsed, ...right.opsUsed];
+                    
+                    if (op === '+') return { val: left.val + right.val, str: `(${left.str} + ${right.str})`, op, opsUsed: used };
+                    if (op === '-') {
+                        if (Math.abs(left.val - right.val) < 1e-5) continue;
+                        if (left.val < right.val) [left, right] = [right, left];
+                        return { val: left.val - right.val, str: `(${left.str} - ${right.str})`, op, opsUsed: used };
+                    }
+                    if (op === '*') return { val: left.val * right.val, str: `(${left.str} * ${right.str})`, op, opsUsed: used };
+                    if (op === '/') {
+                        if (Math.abs(right.val) < 1e-5) continue;
+                        return { val: left.val / right.val, str: `(${left.str} / ${right.str})`, op, opsUsed: used };
+                    }
+                } else if (op === 'square') {
+                    const c = generateExpression(n - 1, allowedOps, allowedFormats);
+                    if (c.op === 'sqrt') continue;
+                    let used = [op, ...c.opsUsed];
+                    const exprStr = c.op === 'leaf' ? `${c.str}²` : `(${stripOuterParens(c.str)})²`;
+                    return { val: Math.pow(c.val, 2), str: exprStr, op, opsUsed: used };
+                } else if (op === 'sqrt') {
+                    const c = generateExpression(n - 1, allowedOps, allowedFormats);
+                    if (c.op === 'square' || c.val < 0) continue;
+                    let used = [op, ...c.opsUsed];
+                    return { val: Math.sqrt(c.val), str: `√(${stripOuterParens(c.str)})`, op, opsUsed: used };
+                } else if (op === 'sincos') {
+                    const c = generateExpression(n - 1, allowedOps, allowedFormats);
+                    const subOp = Math.random() > 0.5 ? 'sin' : 'cos';
+                    const rad = c.val * (Math.PI / 180);
+                    const exprStr = c.op === 'leaf' ? `${subOp}(${c.str}°)` : `${subOp}(${stripOuterParens(c.str)})`;
+                    let used = [op, ...c.opsUsed];
+                    return { val: Math[subOp](rad), str: exprStr, op, opsUsed: used };
+                } else if (op === 'tan') {
+                    const c = generateExpression(n - 1, allowedOps, allowedFormats);
+                    const rad = c.val * (Math.PI / 180);
+                    const exprStr = c.op === 'leaf' ? `tan(${c.str}°)` : `tan(${stripOuterParens(c.str)})`;
+                    let used = [op, ...c.opsUsed];
+                    return { val: Math.tan(rad), str: exprStr, op, opsUsed: used };
+                }
+            } catch (e) { continue; }
+        }
+    }
+
+    function stripOuterParens(s) {
+        if (s.startsWith('(') && s.endsWith(')')) {
+            let depth = 0;
+            for (let i = 0; i < s.length; i++) {
+                if (s[i] === '(') depth++;
+                else if (s[i] === ')') depth--;
+                if (depth === 0 && i < s.length - 1) return s;
+            }
+            return s.slice(1, -1);
+        }
+        return s;
+    }
+
+    function formatDisplayNumber(num) {
+        if (isNaN(num)) return num;
+        return Number(num.toPrecision(6)).toLocaleString('en-US', { maximumFractionDigits: 6 });
+    }
+
+    function calculateRawScore(actual, user) {
+        actual = Number(actual.toPrecision(12)); 
+        if (actual === 0) {
+            return { score: user === 0 ? 100.0 : 0.0, error: user === 0 ? 0 : Math.abs(user) };
+        }
+        let minError = Math.abs((actual - user) / actual);
+        const k = Math.LN2 / 0.10;
+        return { score: 100.0 * Math.exp(-k * minError), error: minError };
+    }
+
+    function getDotColor(factor) {
+        let r, g, b;
+        if (factor <= 0.25) {
+            let t = factor / 0.25;
+            r = 255; g = Math.round(165 * t); b = 0;
+        } else if (factor <= 0.5) {
+            let t = (factor - 0.25) / 0.25;
+            r = 255; g = 165 + Math.round(90 * t); b = 0;
+        } else if (factor <= 0.75) {
+            let t = (factor - 0.5) / 0.25;
+            r = Math.round(255 * (1 - t)); g = 255; b = 0;
+        } else {
+            let t = (factor - 0.75) / 0.25;
+            r = 0; g = 255; b = Math.round(255 * t);
+        }
+        return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function updateToggleBtnText() {
+        if (state.statsMode === 'all') {
+            els.statsToggleBtn.innerHTML = 'Entire Run &#x25BE;';
+        } else {
+            els.statsToggleBtn.innerHTML = state.xAxisMode === 'qs' ? 'Last 10 Qs &#x25BE;' : 'Last 60s &#x25BE;';
+        }
+    }
+
+    function canPan() {
+        if (state.statsMode !== 'last10') return false;
+        if (state.xAxisMode === 'qs') return state.graphData.length > 10;
+        return state.cumulativeTime > 60;
+    }
+
+    function startRun() {
+        state.allowedOps = Array.from(els.opCheckboxes).filter(cb => cb.checked).map(cb => cb.value);
+        if (state.allowedOps.length === 0) state.allowedOps = ['+'];
+
+        state.allowedFormats = Array.from(els.formatDropdown.querySelectorAll('input:checked'))
+                                    .map(cb => JSON.parse(cb.value));
+        
+        if (state.allowedFormats.length === 0) {
+            alert("Please select at least one number format.");
+            return;
+        }
+
+        state.ops = parseInt(els.numOps.value) || 1;
+        state.currentQ = 1;
+        state.cumulativeTime = 0;
+        state.opTally = {};
+        state.opTotal = 0;
+        state.graphData = [];
+        state.graphPanOffset = 0;
+        state.graphPanTimeOffset = 0;
+        hitPoints = [];
+        hoveredNode = null;
+        pinnedNode = null;
+        state.pendingPause = false;
+        state.isPaused = false;
+        els.pauseBtn.style.backgroundColor = '';
+        els.pauseBtn.style.color = '';
+        els.playArea.classList.remove('hidden');
+        els.pauseOverlay.classList.add('hidden');
+        tooltip.style.display = 'none';
+        if (state.autoTooltipTimer) clearTimeout(state.autoTooltipTimer);
+        
+        state.halfLife = 20.0 + ((state.ops - 1) * 10.0);
+        state.targetTime = state.halfLife / 6.0;
+        state.k = Math.log((1.0 / 0.95) - 1.0) / (state.targetTime - state.halfLife);
+
+        els.setup.classList.add('hidden');
+        els.game.classList.remove('hidden');
+        
+        updateToggleBtnText();
+        updateRollingStats(); 
+        nextQuestion();
+        drawLiveGraph();
+    }
+
+    document.getElementById('start-btn').addEventListener('click', startRun);
+
+    function returnToHome() {
+        els.game.classList.add('hidden');
+        els.setup.classList.remove('hidden');
+        tooltip.style.display = 'none';
+        if (state.autoTooltipTimer) clearTimeout(state.autoTooltipTimer);
+    }
+
+    els.statsToggleBtn.addEventListener('click', () => {
+        state.statsMode = state.statsMode === 'last10' ? 'all' : 'last10';
+        updateToggleBtnText();
+        updateRollingStats();
+        drawLiveGraph();
+        updateTooltipDom();
+    });
+
+    els.xAxisToggleBtn.addEventListener('click', () => {
+        state.xAxisMode = state.xAxisMode === 'qs' ? 'time' : 'qs';
+        els.xAxisToggleBtn.innerHTML = state.xAxisMode === 'qs' ? 'Qs &#x25BE;' : 'Time &#x25BE;';
+        updateToggleBtnText();
+        updateRollingStats();
+        drawLiveGraph();
+        updateTooltipDom();
+    });
+
+    function nextQuestion() {
+        els.progress.innerText = `Q${state.currentQ}`;
+        let expr = generateExpression(state.ops, state.allowedOps, state.allowedFormats);
+        state.currentAns = expr.val;
+        state.currentExprStr = stripOuterParens(expr.str);
+        state.currentOp = expr.op; 
+        state.currentOpsUsed = expr.opsUsed; // Track the full tree's RNG for tallying
+        
+        let displayStr = state.currentExprStr;
+        if (window.innerWidth <= 600 && state.ops > 2) {
+            displayStr = displayStr.replace(/ /g, '');
+        }
+        
+        els.qText.style.fontSize = '1.7rem';
+        els.qText.innerHTML = `${colorizeParens(displayStr)} =`;
+
+        let currentSize = 1.7;
+        const minSize = 0.4;
+        
+        while (els.qText.scrollWidth > els.qText.clientWidth && currentSize > minSize) {
+            currentSize -= 0.05;
+            els.qText.style.fontSize = currentSize + 'rem';
+        }
+        
+        els.ansBase.value = '';
+        els.ansExp.value = '0';
+        els.ansBase.focus();
+        state.startTime = performance.now();
+    }
+
+    document.getElementById('submit-btn').addEventListener('click', submitAnswer);
+    els.ansBase.addEventListener('keypress', (e) => { if (e.key === 'Enter') submitAnswer(); });
+    els.ansExp.addEventListener('keypress', (e) => { if (e.key === 'Enter') submitAnswer(); });
+
+    function submitAnswer() {
+        if (!els.ansBase.value || isNaN(parseFloat(els.ansBase.value))) return;
+        const base = parseFloat(els.ansBase.value);
+        const exp = parseInt(els.ansExp.value) || 0;
+        const userAns = Number(`${base}e${exp}`);
+        
+        // Log operations used in this expression to the global RNG tally
+        state.currentOpsUsed.forEach(op => {
+            state.opTally[op] = (state.opTally[op] || 0) + 1;
+            state.opTotal++;
+        });
+
+        const timeTaken = (performance.now() - state.startTime) / 1000;
+        state.cumulativeTime += timeTaken;
+
+        const scoreData = calculateRawScore(state.currentAns, userAns);
+        const rawScore = scoreData.score;
+        
+        const s1 = 1.0 / (1.0 + Math.exp(state.k * (1.0 - state.halfLife)));
+        const offset = 1.0 - s1;
+        let baseDecay = 1.0 / (1.0 + Math.exp(state.k * (timeTaken - state.halfLife)));
+        let decayFactor = Math.min(1.0, baseDecay + offset);
+        
+        const adjScore = rawScore * decayFactor;
+
+        let effErrorStr = (scoreData.error * 100).toLocaleString('en-US', {maximumFractionDigits: 2, minimumFractionDigits: 2}) + "%";
+        if (scoreData.error === 0) effErrorStr = "~0.00%";
+
+        state.graphData.push({
+            q: state.currentQ,
+            exprStr: state.currentExprStr,
+            op: state.currentOp,     
+            correct: formatDisplayNumber(state.currentAns),
+            userAns: userAns,
+            rawScore: rawScore,
+            effError: effErrorStr,
+            adjScore: adjScore,
+            timeTaken: timeTaken,
+            cumulativeTime: state.cumulativeTime,
+            color: getDotColor(decayFactor)
+        });
+
+        state.graphPanOffset = Math.max(0, state.graphData.length - 10);
+        state.graphPanTimeOffset = Math.max(0, state.cumulativeTime - 60);
+        
+        state.currentQ++;
+
+        if (state.pendingPause) {
+            state.isPaused = true;
+            state.pendingPause = false;
+            els.pauseBtn.style.backgroundColor = '';
+            els.pauseBtn.style.color = '';
+            els.playArea.classList.add('hidden');
+            els.pauseOverlay.classList.remove('hidden');
+        } else {
+            nextQuestion();
+        }
+
+        updateRollingStats();
+        drawLiveGraph();
+
+        pinnedNode = state.graphData.length - 1;
+        updateTooltipDom();
+        
+        if (state.autoTooltipTimer) clearTimeout(state.autoTooltipTimer);
+        state.autoTooltipTimer = setTimeout(() => {
+            if (pinnedNode === state.graphData.length - 1) {
+                pinnedNode = null;
+                drawLiveGraph();
+                updateTooltipDom();
+            }
+        }, 3000);
+    }
+
+    function clearAutoTooltip() {
+        if (state.autoTooltipTimer) {
+            clearTimeout(state.autoTooltipTimer);
+            state.autoTooltipTimer = null;
+        }
+        if (pinnedNode === state.graphData.length - 1) {
+            pinnedNode = null;
+            drawLiveGraph();
+            updateTooltipDom();
+        }
+    }
+    els.ansBase.addEventListener('input', clearAutoTooltip);
+    els.ansExp.addEventListener('input', clearAutoTooltip);
+
+    function updateRollingStats() {
+        if (state.graphData.length === 0) {
+            document.getElementById('roll-raw').innerText = 'N/A';
+            document.getElementById('roll-error').innerText = 'N/A';
+            document.getElementById('roll-adj').innerText = 'N/A';
+            document.getElementById('roll-pace').innerText = 'N/A';
+            els.statsBox.style.opacity = '0.5';
+            return;
+        }
+        
+        let targetSet = [];
+        if (state.statsMode === 'all') {
+            targetSet = state.graphData;
+            els.statsBox.style.opacity = '1.0';
+        } else {
+            if (state.xAxisMode === 'qs') {
+                targetSet = state.graphData.slice(-10);
+                els.statsBox.style.opacity = targetSet.length < 10 ? '0.5' : '1.0';
+            } else {
+                let cutoff = state.cumulativeTime - 60;
+                targetSet = state.graphData.filter(d => d.cumulativeTime >= cutoff);
+                els.statsBox.style.opacity = state.cumulativeTime < 60 ? '0.5' : '1.0';
+            }
+        }
+        
+        if (targetSet.length === 0) {
+            document.getElementById('roll-raw').innerText = 'N/A';
+            document.getElementById('roll-error').innerText = 'N/A';
+            document.getElementById('roll-adj').innerText = 'N/A';
+            document.getElementById('roll-pace').innerText = 'N/A';
+            return;
+        }
+        
+        let sumRaw = 0, sumAdj = 0;
+        targetSet.forEach(d => { sumRaw += d.rawScore; sumAdj += d.adjScore; });
+        const avgRaw = sumRaw / targetSet.length;
+        const avgAdj = sumAdj / targetSet.length;
+        
+        let effErrorStr = "~0.00%";
+        let effPaceStr = "N/A";
+        
+        if (avgRaw > 0) {
+            const s = avgAdj / avgRaw;
+            const s1 = 1.0 / (1.0 + Math.exp(state.k * (1.0 - state.halfLife)));
+            const offset = 1.0 - s1;
+            const sSig = s - offset;
+            
+            if (s >= 0.9999 || sSig >= 0.9999) {
+                effPaceStr = "~1.0s/Q";
+            } else if (sSig <= 0.0001) {
+                effPaceStr = "Timeout";
+            } else {
+                const calcTime = (Math.log((1.0 / sSig) - 1.0) / state.k) + state.halfLife;
+                effPaceStr = Math.max(1.0, calcTime).toFixed(2) + "s/Q";
+            }
+
+            if (avgRaw >= 99.99) {
+                effErrorStr = "~0.00%";
+            } else {
+                const k_raw = Math.LN2 / 0.10;
+                const errDecimal = -Math.log(avgRaw / 100.0) / k_raw;
+                effErrorStr = (errDecimal * 100).toFixed(2) + "%";
+            }
+        }
+        
+        document.getElementById('roll-raw').innerText = avgRaw.toFixed(2);
+        document.getElementById('roll-error').innerText = effErrorStr;
+        document.getElementById('roll-adj').innerText = avgAdj.toFixed(2);
+        document.getElementById('roll-pace').innerText = effPaceStr;
+    }
+
+    function drawLiveGraph() {
+        ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        const marginLeft = 60;
+        const marginBottom = 55;
+        const marginTop = 20;
+        const marginRight = 20;
+        const graphW = LOGICAL_W - marginLeft - marginRight;
+        const graphH = LOGICAL_H - marginTop - marginBottom;
+
+        const plotPadding = 15;
+        const plotLeft = marginLeft + plotPadding;
+        const plotW = graphW - (plotPadding * 2);
+
+        ctx.fillStyle = '#f9f9f9';
+        ctx.fillRect(marginLeft, marginTop, graphW, graphH);
+        
+        const ticks = [
+            { score: 0, label: '0%' },
+            { score: 50, label: '50%' },
+            { score: 70, label: '70%' },
+            { score: 80, label: '80%' },
+            { score: 90, label: '90%' },
+            { score: 95, label: '95%' },
+            { score: 98, label: '98%' },
+            { score: 100, label: '100%' }
+        ];
+
+        function getY(score) {
+            let clamped = Math.max(0, Math.min(100, score));
+            for (let i = 0; i < ticks.length - 1; i++) {
+                if (clamped >= ticks[i].score && clamped <= ticks[i+1].score) {
+                    let t = (clamped - ticks[i].score) / (ticks[i+1].score - ticks[i].score);
+                    let yBottom = marginTop + graphH * (1 - (i / (ticks.length - 1)));
+                    let yTop = marginTop + graphH * (1 - ((i + 1) / (ticks.length - 1)));
+                    return yBottom - t * (yBottom - yTop);
+                }
+            }
+            return marginTop; 
+        }
+
+        ctx.strokeStyle = '#e0e0e0';
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#555';
+        ctx.font = '11px Arial';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let i = 0; i < ticks.length; i++) {
+            let y = marginTop + graphH * (1 - (i / (ticks.length - 1)));
+            ctx.beginPath();
+            ctx.moveTo(marginLeft, y);
+            ctx.lineTo(marginLeft + graphW, y);
+            ctx.stroke();
+            ctx.fillText(ticks[i].label, marginLeft - 8, y);
+        }
+
+        ctx.save();
+        ctx.translate(15, marginTop + graphH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = '#7f8c8d';
+        ctx.font = 'bold 12px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText("Raw Acc", 0, 0);
+        ctx.restore();
+
+        ctx.strokeStyle = '#888';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(marginLeft, marginTop, graphW, graphH);
+
+        hitPoints = []; 
+
+        if (state.graphData.length === 0) return;
+
+        let viewportSpan, offset;
+        
+        if (state.statsMode === 'all') {
+            viewportSpan = (state.xAxisMode === 'qs') ? Math.max(9, state.graphData.length - 1) : Math.max(60, state.cumulativeTime);
+            offset = 0;
+        } else {
+            viewportSpan = (state.xAxisMode === 'qs') ? 9 : 60;
+            offset = (state.xAxisMode === 'qs') ? state.graphPanOffset : state.graphPanTimeOffset;
+        }
+        
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(marginLeft, marginTop - 8, graphW, graphH + 16);
+        ctx.clip();
+
+        ctx.beginPath();
+        ctx.strokeStyle = '#3498db';
+        ctx.lineWidth = 2;
+        
+        if (state.xAxisMode === 'time') {
+            let originX = plotLeft + ((0 - offset) / viewportSpan) * plotW;
+            let originY = getY(0);
+            ctx.moveTo(originX, originY);
+        }
+        
+        for (let i = 0; i < state.graphData.length; i++) {
+            let data = state.graphData[i];
+            let val = (state.xAxisMode === 'qs') ? i : data.cumulativeTime;
+            let x = plotLeft + ((val - offset) / viewportSpan) * plotW;
+            let y = getY(data.rawScore);
+            
+            if (i === 0 && state.xAxisMode === 'qs') {
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+            }
+        }
+        ctx.stroke();
+
+        for (let i = 0; i < state.graphData.length; i++) {
+            let data = state.graphData[i];
+            let val = (state.xAxisMode === 'qs') ? i : data.cumulativeTime;
+            let x = plotLeft + ((val - offset) / viewportSpan) * plotW;
+            let y = getY(data.rawScore);
+
+            if (x >= marginLeft - 20 && x <= LOGICAL_W - marginRight + 20) {
+                hitPoints.push({ index: i, x: x, y: y, data: data });
+
+                let drawDot = true;
+                if (state.statsMode === 'all') {
+                    if (state.xAxisMode === 'qs' && viewportSpan > 20) {
+                        if (i > 0 && i < state.graphData.length - 1) {
+                            let prev = state.graphData[i-1].rawScore;
+                            let next = state.graphData[i+1].rawScore;
+                            if (Math.abs(data.rawScore - prev) < 0.1 && Math.abs(data.rawScore - next) < 0.1) {
+                                drawDot = false;
+                            }
+                        }
+                    } else if (state.xAxisMode === 'time' && viewportSpan > 120) {
+                        if (i > 0 && i < state.graphData.length - 1) {
+                            let prev = state.graphData[i-1].rawScore;
+                            let next = state.graphData[i+1].rawScore;
+                            if (Math.abs(data.rawScore - prev) < 0.1 && Math.abs(data.rawScore - next) < 0.1) {
+                                drawDot = false;
+                            }
+                        }
+                    }
+                }
+                
+                if (hoveredNode === i || pinnedNode === i) drawDot = true;
+
+                if (drawDot) {
+                    ctx.beginPath();
+                    let baseRadius = (state.statsMode === 'all' && viewportSpan > 30) ? 3 : 5;
+                    ctx.arc(x, y, (hoveredNode === i || pinnedNode === i) ? 7.5 : baseRadius, 0, Math.PI * 2);
+                    ctx.fillStyle = data.color;
+                    ctx.fill();
+                    ctx.strokeStyle = (hoveredNode === i || pinnedNode === i) ? '#000' : '#333';
+                    ctx.lineWidth = (hoveredNode === i || pinnedNode === i) ? 2 : 1;
+                    ctx.stroke();
+                }
+            }
+        }
+        ctx.restore();
+
+        ctx.fillStyle = '#333';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        
+        if (state.xAxisMode === 'qs') {
+            let labelStep = 1;
+            if (state.statsMode === 'all' && viewportSpan > 15) {
+                labelStep = Math.ceil(viewportSpan / 10);
+            }
+            
+            for (let i = 0; i < state.graphData.length; i++) {
+                let isLast = (i === state.graphData.length - 1);
+                let isFirst = (i === 0);
+                let isStep = (i % labelStep === 0);
+
+                if (isStep && !isLast && ((state.graphData.length - 1) - i) < (labelStep * 0.7)) {
+                    continue;
+                }
+                
+                if (!isFirst && !isLast && !isStep) continue; 
+                
+                let x = plotLeft + ((i - offset) / viewportSpan) * plotW;
+                if (x >= marginLeft && x <= LOGICAL_W - marginRight) {
+                    ctx.fillText('Q' + state.graphData[i].q, x, LOGICAL_H - marginBottom + 8);
+                }
+            }
+        } else {
+            let labelStep = 10;
+            if (viewportSpan > 120) labelStep = 30;
+            if (viewportSpan > 300) labelStep = 60;
+            if (viewportSpan > 600) labelStep = 120;
+            
+            let startTick = Math.ceil(offset / labelStep) * labelStep;
+            let endTick = Math.floor((offset + viewportSpan) / labelStep) * labelStep;
+            
+            for (let t = startTick; t <= endTick; t += labelStep) {
+                let x = plotLeft + ((t - offset) / viewportSpan) * plotW;
+                if (x >= marginLeft && x <= LOGICAL_W - marginRight) {
+                    ctx.fillText(t + 's', x, LOGICAL_H - marginBottom + 8);
+                }
+            }
+        }
+    }
+
+    function updateTooltipDom() {
+        let activeIdx = hoveredNode !== null ? hoveredNode : pinnedNode;
+        if (activeIdx !== null && state.graphData[activeIdx]) {
+            let pt = hitPoints.find(p => p.index === activeIdx);
+            if (!pt) return;
+
+            let d = pt.data;
+            
+            let displayExpr = d.exprStr;
+            if (window.innerWidth <= 600 && state.ops > 2) {
+                displayExpr = displayExpr.replace(/ /g, '');
+            }
+            
+            tooltip.innerHTML = `
+                <div style="white-space: nowrap; margin-bottom: 2px;"><strong>Q${d.q}</strong></div>
+                <div id="tooltip-eq-container" style="max-width: 100%; overflow: hidden; margin-bottom: 2px;">
+                    <strong id="tooltip-eq" style="font-size: 15px; white-space: nowrap; display: inline-block;">${displayExpr} = ${d.correct}</strong>
+                </div>
+                <div style="white-space: nowrap;">You said: ${d.userAns}</div>
+                <div style="white-space: nowrap;">Raw Acc: ${d.rawScore.toFixed(2)}% <span class="err">(${d.effError} error)</span></div>
+                <div style="white-space: nowrap;">Adj-score: ${d.adjScore.toFixed(2)}% (Time: ${d.timeTaken.toFixed(1)}s)</div>
+            `;
+            
+            tooltip.style.display = 'block';
+
+            let ttEq = document.getElementById('tooltip-eq');
+            let ttContainer = document.getElementById('tooltip-eq-container');
+            let ttSize = 15;
+            while (ttEq.scrollWidth > ttContainer.clientWidth && ttSize > 8) {
+                ttSize -= 0.5;
+                ttEq.style.fontSize = ttSize + 'px';
+            }
+
+            const boxWidth = tooltip.offsetWidth;
+            const boxHeight = tooltip.offsetHeight;
+            const rect = els.canvas.getBoundingClientRect();
+            
+            const scaleX = rect.width / LOGICAL_W;
+            const scaleY = rect.height / LOGICAL_H;
+            
+            const scrollX = window.scrollX || window.pageXOffset;
+            const scrollY = window.scrollY || window.pageYOffset;
+            
+            let dotAbsX = rect.left + scrollX + (pt.x * scaleX);
+            let dotAbsY = rect.top + scrollY + (pt.y * scaleY);
+
+            let leftPos = dotAbsX - (boxWidth / 2);
+            
+            const gameContainer = document.querySelector('.game-container').getBoundingClientRect();
+            const minLeft = gameContainer.left + scrollX + 10;
+            const maxLeft = gameContainer.right + scrollX - boxWidth - 10;
+            
+            if (leftPos < minLeft) {
+                leftPos = minLeft;
+            } else if (leftPos > maxLeft) {
+                leftPos = maxLeft;
+            }
+            
+            let pointerLeft = dotAbsX - leftPos;
+            tooltip.style.setProperty('--pointer-left', pointerLeft + 'px');
+
+            tooltip.style.left = leftPos + 'px';
+            tooltip.style.top = (dotAbsY - boxHeight - 14) + 'px'; 
+        } else {
+            tooltip.style.display = 'none';
+        }
+    }
+
+    document.addEventListener('mousedown', (e) => {
+        if (e.target === els.canvas || e.target === els.statsToggleBtn || e.target === els.xAxisToggleBtn || e.target === els.openChartBtn || els.openChartBtn.contains(e.target)) return; 
+        if (pinnedNode !== null) {
+            pinnedNode = null;
+            drawLiveGraph();
+            updateTooltipDom();
+        }
+    });
+
+    function getEventPos(e) {
+        if (e.touches && e.touches.length > 0) {
+            return { clientX: e.touches[0].clientX, clientY: e.touches[0].clientY };
+        }
+        return { clientX: e.clientX, clientY: e.clientY };
+    }
+
+    function handleDragStart(e) {
+        if (canPan()) {
+            isDraggingGraph = true;
+            lastMouseX = getEventPos(e).clientX;
+        }
+        
+        if (hoveredNode !== null) {
+            pinnedNode = (pinnedNode === hoveredNode) ? null : hoveredNode;
+            drawLiveGraph();
+            updateTooltipDom();
+        } else {
+            pinnedNode = null;
+            updateTooltipDom();
+        }
+    }
+    
+    els.canvas.addEventListener('mousedown', handleDragStart);
+    els.canvas.addEventListener('touchstart', handleDragStart, {passive: true});
+
+    function handleDragEnd() { isDraggingGraph = false; }
+    window.addEventListener('mouseup', handleDragEnd);
+    window.addEventListener('touchend', handleDragEnd);
+
+    function handleMove(e) {
+        const pos = getEventPos(e);
+
+        if (isDraggingGraph && canPan()) {
+            const dx = pos.clientX - lastMouseX;
+            lastMouseX = pos.clientX;
+            
+            const plotW = LOGICAL_W - 90; 
+            
+            if (state.xAxisMode === 'qs') {
+                const pixelsPerIndex = plotW / 9; 
+                state.graphPanOffset -= dx / pixelsPerIndex;
+                state.graphPanOffset = Math.max(0, Math.min(state.graphPanOffset, state.graphData.length - 10));
+            } else {
+                const pixelsPerSecond = plotW / 60; 
+                state.graphPanTimeOffset -= dx / pixelsPerSecond;
+                state.graphPanTimeOffset = Math.max(0, Math.min(state.graphPanTimeOffset, Math.max(0, state.cumulativeTime - 60)));
+            }
+            
+            drawLiveGraph();
+            updateTooltipDom();
+            
+            if (e.type === 'touchmove') e.preventDefault(); 
+            return;
+        }
+
+        const rect = els.canvas.getBoundingClientRect();
+        const scaleX = LOGICAL_W / rect.width;
+        const scaleY = LOGICAL_H / rect.height;
+        const mouseX = (pos.clientX - rect.left) * scaleX;
+        const mouseY = (pos.clientY - rect.top) * scaleY;
+
+        let foundHover = null;
+        for (let pt of hitPoints) {
+            if (Math.hypot(pt.x - mouseX, pt.y - mouseY) < 10) {
+                foundHover = pt.index;
+                break;
+            }
+        }
+
+        if (foundHover !== hoveredNode) {
+            hoveredNode = foundHover;
+            drawLiveGraph(); 
+        }
+        
+        els.canvas.style.cursor = foundHover !== null ? 'pointer' : (canPan() ? 'grab' : 'default');
+        updateTooltipDom();
+    }
+
+    els.canvas.addEventListener('mousemove', handleMove);
+    els.canvas.addEventListener('touchmove', handleMove, {passive: false});
+
+    els.canvas.addEventListener('mouseout', () => {
+        hoveredNode = null;
+        drawLiveGraph();
+        updateTooltipDom();
+    });
+
+    els.ansBase.addEventListener('input', function() {
+        clearAutoTooltip();
+        let val = this.value.replace(/[^0-9.-]/g, '');
+        if (val.indexOf('-') > 0) val = val.charAt(0) + val.slice(1).replace(/-/g, '');
+        const parts = val.split('.');
+        if (parts.length > 2) val = parts[0] + '.' + parts.slice(1).join('');
+        this.value = val;
+    });
+
+    els.ansExp.addEventListener('input', function() {
+        clearAutoTooltip();
+        if (this.value !== '') this.value = parseInt(this.value, 10) || 0;
+    });
+</script>
+</body>
+</html>
