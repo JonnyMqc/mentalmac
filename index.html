@@ -1876,7 +1876,8 @@
 <div id="toast" class="toast"></div>
 
 <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyeXFXJcdNmAEfmIGh5UJKfPlJUNvgSW3WsYztsI48zw58Juw00hBTj1sy_52Zp5d1Q/exec";
+    //const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyeXFXJcdNmAEfmIGh5UJKfPlJUNvgSW3WsYztsI48zw58Juw00hBTj1sy_52Zp5d1Q/exec";
+    const SCRIPT_URL = "https://mentalmac-api.mentalmac.workers.dev";
     const TARGET_SCORE = 0.95;
 
     function safeGet(key, fallback) {
@@ -3118,11 +3119,11 @@ adjWrap.style.color = getScoreGradientColor(state.finalAdjAvg);
                 showToast('Score submitted!');
                 fetchLeaderboard();
             } else {
-                throw new Error('Bad response');
+                throw new Error(data.message || "Failed to submit score.");
             }
         })
-        .catch(() => {
-            showToast("Failed to submit score. Try again.");
+        .catch(err => {
+            showToast(err.message || "Failed to submit score. Try again.");
             els.sendScoreBtn.disabled = false;
             els.sendScoreBtn.textContent = "Submit";
         });
